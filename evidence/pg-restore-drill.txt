@@ -87,6 +87,6 @@ EVT-10 · 恢复演练记录（真 PostgreSQL：pg_dump -Fc → pg_restore --cle
   · 三类口径 before={'roster': 500, 'task': 12, 'benefit': 4} after={'roster': 500, 'task': 12, 'benefit': 4} diff={'roster': 0, 'task': 0, 'benefit': 0}
   · 逐表行数 diff 全 0：26 张表，合计 1091 行 → 1091 行
   · 结构指纹：列 284 项、索引 45 项、约束 75 项，全部一致
-  · 内容摘要：26 张表 sha256 全部一致；名单/任务/权益各抽样 9 行逐字段一致
+  · 内容摘要：26 张表 sha256 全部一致；名单/任务/权益各抽样 3 行逐字段一致（见 JSON samples.rows_compared）
   · 关键唯一约束在恢复库仍拦截重复写入：uq_checkin_active_participation, uq_event_code, uq_participation_event_person, uq_score_active, uq_session_event_code
   · consistent = True；checks = {"metric_counts_equal": true, "all_table_counts_equal": true, "schema_equal": true, "content_digests_equal": true, "unique_constraints_enforced": true}
