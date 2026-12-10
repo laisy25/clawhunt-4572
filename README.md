@@ -4,6 +4,7 @@
 技术栈：Python 3.11+ / FastAPI / SQLAlchemy 2 / Alembic / PostgreSQL 16；前端 React + TypeScript（简体中文，桌面端管理页）。
 
 验收逐条对照见 [ACCEPTANCE.md](ACCEPTANCE.md)；备份恢复是**真 PostgreSQL 16.9 实跑**，记录在 [evidence/pg-restore-drill.txt](evidence/pg-restore-drill.txt)。
+桌面端导入页面有 5 张实拍截图：[evidence/screenshots/](evidence/screenshots/)（Playwright headless Chromium，打真实后端）。
 
 ## 目录
 
@@ -20,11 +21,12 @@ backend/
   alembic/               Alembic 基线迁移（PostgreSQL 空库一次跑通）
   templates/             两类导入模板（csv，表头同飞书表格导出）
   scripts/               seed_drills.py（演练数据）、restore_drill.py（备份恢复演练）、
-                         pg_inventory.py（实例/迁移版本/逐表行数清单）
+                         pg_inventory.py（实例/迁移版本/逐表行数清单）、
+                         capture_screenshots.py（Playwright 实拍导入页面）
   tests/                 37 个自动化用例（含真 PostgreSQL 用例 test_pg_live.py）
 frontend/                桌面端导入页面（上传、预览、回执、重试、导出），dist/ 已构建
 docs/                    数据字典、ER 图
-evidence/                测试输出、迁移与备份恢复实跑记录
+evidence/                测试输出、迁移与备份恢复实跑记录、页面截图
 ```
 
 ## 运行
@@ -62,6 +64,29 @@ cd frontend
 npm install
 npm run build      # 产物在 frontend/dist（已随仓库提供）
 npm run dev        # http://127.0.0.1:5173，/api 代理到 8000
+```
+
+`frontend/dist` 存在时，后端 `app/main.py` 会把它挂在 `/`：`uvicorn app.main:app --port 8000`
+打开 <http://127.0.0.1:8000/> 就是管理页，同一端口调用 `/api/*`（截图就是这么跑的）。
+
+## 界面截图
+
+5 张实拍图在 [evidence/screenshots/](evidence/screenshots/)，说明、视口与 sha256 见
+[manifest.txt](evidence/screenshots/manifest.txt)。页面打的是真实后端（真实预览/确认/重试接口），不是静态 mock。
+
+| 截图 | 内容 |
+| --- | --- |
+| [01-upload.png](evidence/screenshots/01-upload.png) | 导入页初始态：填入活动、选择名单模板与本地 xlsx/csv 文件 |
+| [02-preview.png](evidence/screenshots/02-preview.png) | 预览结果：7 行分为新增 2 / 更新 2 / 疑似重复 1（转人工核对）/ 错误 2，逐行给原因 |
+| [03-receipt.png](evidence/screenshots/03-receipt.png) | 确认导入后的逐行回执：成功 4 行、失败 0 行、跳过 3 行 |
+| [04-retry.png](evidence/screenshots/04-retry.png) | 失败行单独修正后重试：只提交第 6、7 行，回执成功 2 行，不重传整份文件 |
+| [05-cooperation-preview.png](evidence/screenshots/05-cooperation-preview.png) | 第二类模板：合作记录导入预览（机构 + 合作阶段 + 权益） |
+
+复跑截图（需要 `pip install playwright && playwright install chromium`）：
+
+```bash
+cd backend
+python scripts/capture_screenshots.py --base-url http://127.0.0.1:8000 --event-id <EVT-2026-01 的活动 UUID>
 ```
 
 ## 验证

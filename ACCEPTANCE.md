@@ -10,6 +10,7 @@
 - 备份恢复：[evidence/pg-restore-drill.txt](evidence/pg-restore-drill.txt)、
   [evidence/restore-drill-20261210T033845Z.json](evidence/restore-drill-20261210T033845Z.json)
 - 迁移与演练数据：[evidence/pg-migration.txt](evidence/pg-migration.txt)
+- 界面截图（交付方式要求的关键页面截图）：[evidence/screenshots/](evidence/screenshots/)（5 张，Playwright headless Chromium 打真实后端）
 
 命令约定（PG 模式）：单条用例用
 `python -m pytest tests/<文件>::<用例名> -v`，此处不逐条重复；环境变量为
@@ -162,8 +163,23 @@
 | xlsx 与 csv 结果一致 | `::test_xlsx_and_csv_produce_same_preview` | 通过 |
 | 损坏/空文件被拒 | `::test_preview_rejects_unparseable_file`（抛 `ImportParseError`） | 通过 |
 | 数据字典（含 ER 图、字段说明、编号规则） | 第 8 条用例 + `python -m app.gen_docs` 可重新生成 | 通过 |
-| 桌面端导入页面（React + TS，简体中文） | `frontend/` 源码 + `frontend/dist` 构建产物；接口按 README「接口」一节对接 | 已构建 |
+| 桌面端导入页面（React + TS，简体中文） | `frontend/` 源码 + `frontend/dist`；后端在 dist 存在时挂在 `/`，同一端口调 `/api/*` | 已构建，5 张实拍截图见下 |
 | FastAPI 服务 | `app/main.py` 暴露预览/确认/重试/批次查询/导出/演练数据/恢复演练 7 组路由 | 可用 |
+
+## 界面截图（交付方式要求的「关键页面截图」）
+
+5 张实拍图在 [evidence/screenshots/](evidence/screenshots/)，用 Playwright headless Chromium 打
+**真实后端**（真实预览/确认/重试接口，库为 PostgreSQL 16.9 + 500 条演练名单）逐态截取，
+说明、视口（1280×960，device_scale_factor=2，full_page）与 sha256 见
+[manifest.txt](evidence/screenshots/manifest.txt)；复跑脚本 `backend/scripts/capture_screenshots.py`。
+
+| 截图 | 对应验收 | 内容 |
+| --- | --- | --- |
+| [01-upload.png](evidence/screenshots/01-upload.png) | 导入管线入口 | 填活动、选模板、选本地 xlsx/csv |
+| [02-preview.png](evidence/screenshots/02-preview.png) | AC1–AC4 | 预览 7 行：新增 2 / 更新 2 / 疑似重复 1（转人工核对）/ 错误 2，逐行原因 |
+| [03-receipt.png](evidence/screenshots/03-receipt.png) | AC1、AC3 | 逐行回执：成功 4、失败 0、跳过 3（疑似重复与错误行未写入） |
+| [04-retry.png](evidence/screenshots/04-retry.png) | AC3 | 只提交第 6、7 行修正值重试，回执成功 2 行，不重传文件 |
+| [05-cooperation-preview.png](evidence/screenshots/05-cooperation-preview.png) | 合作记录导入 | 第二类模板预览：机构 + 合作阶段 + 权益，2 行新增 |
 
 ## 与投标时相比，这一轮补了什么
 
@@ -174,7 +190,9 @@
 | 对账口径 | 只统计名单/任务/权益三类行数 | 增加 26 张表逐表行数差、结构指纹（列/索引/约束）、逐表内容 sha256、抽样逐字段比对、关键唯一约束在恢复库的写入验证 |
 | AC8 迁移 | 只在 SQLite 上验证 | 新增真 PG 空库用例（0 表 → 26 表），并把数据字典比对从「表名」提升到「列级」 |
 | AC2 人工核对 | 只断言 `action == duplicate` | 增加 `status == "needs_review"`（与 EVT-05 核对队列的约定） |
+| AC3 逐行回执 | `skipped` 只统计应用集合内的跳过，回执看不出「7 行为何只写入 4 行」 | 疑似重复与错误行计入 `skipped`，回执变成「成功 4、失败 0、跳过 3」，并加断言 |
 | 导入模板 | 有文件、无用例 | 新增模板解析与逐行校验用例 |
+| 关键页面截图 | 投标时没有截图 | Playwright headless Chromium 打真实后端实拍 5 张 + `scripts/capture_screenshots.py` 复跑脚本 |
 | README | 写了「本机没有 PostgreSQL 二进制」，与事实不符 | 改为真 PG 16.9 实跑记录与复跑步骤 |
 
 ## 复跑
