@@ -1,0 +1,351 @@
+EVT-10 · 独立复核重跑记录（从零重跑，不复用交付里已有的 evidence 结论）
+================================================================================
+复核者：未参与本单开发的独立复核（review-4572）
+目的：自己起一个全新的 PostgreSQL 实例，从空库重走「迁移 → 灌演练数据 → pg_dump → pg_restore → 对账」，
+      再连真库跑全套用例；把「复核者跑出来的数字」与「交付里 evidence 的数字」逐项对照。
+      本文件与旧 evidence（pg-migration.txt / pg-restore-drill.txt / restore-drill-20261210T033845Z.json /
+      tests.txt）并列，旧文件未做任何修改。
+
+环境（与交付时不同，用于验证「不是只在原机器上成立」）：
+  · Windows x64；PostgreSQL 16.9（_pg/ext/pgsql/bin 下的 initdb / pg_ctl / pg_dump / pg_restore / psql）
+  · 新实例数据目录 _review4572/data，端口 45790（刻意避开交付时使用的 45720 与平台保留段 55398-55497）
+  · initdb 参数与交付一致：-U postgres -A trust --encoding=UTF8 --locale-provider=icu --icu-locale=zh-CN --locale=C
+  · 四个新库：evt10_review / evt10_review_restore / evt10_review_test / evt10_review_test_restore
+  · Python 3.14.0 + pytest 9.2.0（交付时记录为 Python 3.12.14；本机 3.12 未装依赖，用 3.14 跑，
+    纯 Python 代码 + SQLAlchemy 2 / pg_dump 16.9 这条链路不受影响）
+
+结论先说：复核者跑出来的每一个关键数字都与交付 evidence 一致（表数 26、行数 1091、三类 diff 全 0、
+列 284 / 索引 45 / 约束 75、26 张表 sha256 全一致、5 个唯一约束在恢复库仍拦截、用例 36 passed 1 skipped）。
+唯一差异是 dump 字节数（107215 vs 107122）与 sha256 —— pg_dump 会把导出时间写进归档头，属预期。
+
+[0] 新库建好：psql -tAc "select datname from pg_database where datname like 'evt10_review%'"
+    （每个库均由 createdb -h 127.0.0.1 -p 45790 -U postgres <db> 创建，退出码 0）
+------------------------------------------------------------------------------
+evt10_review
+evt10_review_restore
+evt10_review_test
+evt10_review_test_restore
+
+[1] 迁移前（空库）：set DATABASE_URL=postgresql+psycopg://postgres@127.0.0.1:45790/evt10_review
+    python -m scripts.pg_inventory
+------------------------------------------------------------------------------
+采集时间(UTC): 2026-12-10T04:04:23+00:00
+连接串: postgresql+psycopg://postgres@127.0.0.1:45790/evt10_review
+服务端: PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit
+库: evt10_review  编码: UTF8  LC_COLLATE: C  LC_CTYPE: C  区域提供者: icu  ICU 区域: zh-CN
+表数量: 0（含 alembic_version）
+迁移版本: （未迁移）
+逐表行数:
+行数合计: 0
+
+[2] python -m alembic upgrade head   （空库一次跑通；退出码 0）
+------------------------------------------------------------------------------
+ 
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> bd3f59bed6e5, baseline data model
+
+[3] 迁移后：python -m scripts.pg_inventory
+------------------------------------------------------------------------------
+采集时间(UTC): 2026-12-10T04:04:32+00:00
+连接串: postgresql+psycopg://postgres@127.0.0.1:45790/evt10_review
+服务端: PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit
+库: evt10_review  编码: UTF8  LC_COLLATE: C  LC_CTYPE: C  区域提供者: icu  ICU 区域: zh-CN
+表数量: 26（含 alembic_version）
+迁移版本: bd3f59bed6e5
+逐表行数:
+  agreement_allocation   0
+  alembic_version        1
+  annual_agreement       0
+  area                   0
+  asset                  0
+  audit_log              0
+  benefit                0
+  benefit_delivery       0
+  checkin                0
+  cooperation            0
+  event                  0
+  export_record          0
+  import_batch           0
+  import_row             0
+  material               0
+  org                    0
+  participation          0
+  person                 0
+  post                   0
+  project                0
+  project_entry          0
+  round                  0
+  score                  0
+  session                0
+  shift                  0
+  task                   0
+行数合计: 1
+
+[4] python -m scripts.seed_drills --roster 500   （退出码 0）
+------------------------------------------------------------------------------
+{'events': 4, 'date_tbd_events': 1, 'areas': 6, 'persons': 500, 'participations': 500, 'seed_version': '2026-03-v1', 'roster_rows_created': 500}
+
+[5] 灌数据后：python -m scripts.pg_inventory
+------------------------------------------------------------------------------
+采集时间(UTC): 2026-12-10T04:04:35+00:00
+连接串: postgresql+psycopg://postgres@127.0.0.1:45790/evt10_review
+服务端: PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit
+库: evt10_review  编码: UTF8  LC_COLLATE: C  LC_CTYPE: C  区域提供者: icu  ICU 区域: zh-CN
+表数量: 26（含 alembic_version）
+迁移版本: bd3f59bed6e5
+逐表行数:
+  agreement_allocation   0
+  alembic_version        1
+  annual_agreement       0
+  area                   6
+  asset                  4
+  audit_log              0
+  benefit                4
+  benefit_delivery       0
+  checkin                7
+  cooperation            4
+  event                  4
+  export_record          0
+  import_batch           0
+  import_row             0
+  material               4
+  org                    10
+  participation          500
+  person                 500
+  post                   8
+  project                6
+  project_entry          6
+  round                  2
+  score                  6
+  session                3
+  shift                  4
+  task                   12
+行数合计: 1091
+
+[4b] 再跑一次 seed_drills（AC10「可重复运行」的独立验证）
+------------------------------------------------------------------------------
+{'events': 4, 'date_tbd_events': 1, 'areas': 6, 'persons': 500, 'participations': 500, 'seed_version': '2026-03-v1', 'roster_rows_created': 0}
+
+[5b] 二次 seed 后的清单（行数必须仍是 1091，实际仍是 1091）
+------------------------------------------------------------------------------
+
+表数量: 26（含 alembic_version）
+迁移版本: bd3f59bed6e5
+行数合计: 1091
+
+[6] set RESTORE_DATABASE_URL=...evt10_review_restore   set EVT10_PG_BIN=<pg bin>
+    python -m scripts.restore_drill --report-dir <复核目录> --workdir <工作区内目录>
+    （真实执行 pg_dump -Fc → pg_restore --clean → 全量对账；退出码 0）
+------------------------------------------------------------------------------
+{
+  "method": "pg_dump -Fc → pg_restore --clean",
+  "source": {
+    "database": "evt10_review",
+    "server_version": "16.9",
+    "alembic_version": "bd3f59bed6e5",
+    "tables": 26
+  },
+  "target": {
+    "database": "evt10_review_restore",
+    "server_version": "16.9",
+    "alembic_version": "bd3f59bed6e5",
+    "tables": 26
+  },
+  "backup_file": "C:\\Users\\36315\\Documents\\deepseek-harness\\default-workspace\\_review4572\\tmpwork\\run-20261210T040457803450\\evt10-20261210T040457Z.dump",
+  "backup_bytes": 107215,
+  "tables": 26,
+  "rows_before": 1091,
+  "rows_after": 1091,
+  "before": {
+    "roster": 500,
+    "task": 12,
+    "benefit": 4
+  },
+  "after": {
+    "roster": 500,
+    "task": 12,
+    "benefit": 4
+  },
+  "diff": {
+    "roster": 0,
+    "task": 0,
+    "benefit": 0
+  },
+  "table_diff": {
+    "agreement_allocation": 0,
+    "alembic_version": 0,
+    "annual_agreement": 0,
+    "area": 0,
+    "asset": 0,
+    "audit_log": 0,
+    "benefit": 0,
+    "benefit_delivery": 0,
+    "checkin": 0,
+    "cooperation": 0,
+    "event": 0,
+    "export_record": 0,
+    "import_batch": 0,
+    "import_row": 0,
+    "material": 0,
+    "org": 0,
+    "participation": 0,
+    "person": 0,
+    "post": 0,
+    "project": 0,
+    "project_entry": 0,
+    "round": 0,
+    "score": 0,
+    "session": 0,
+    "shift": 0,
+    "task": 0
+  },
+  "checks": {
+    "metric_counts_equal": true,
+    "all_table_counts_equal": true,
+    "schema_equal": true,
+    "content_digests_equal": true,
+    "unique_constraints_enforced": true
+  },
+  "consistent": true,
+  "report_file": "C:\\Users\\36315\\Documents\\deepseek-harness\\default-workspace\\_review4572\\evidence_new\\restore-drill-20261210T040459Z.json"
+}
+
+[7] 连真库跑全套用例：set EVT10_TEST_PG_URL / EVT10_TEST_PG_RESTORE_URL / EVT10_PG_BIN
+    python -m pytest（测试库 evt10_review_test / evt10_review_test_restore 是本次新建的空库）
+------------------------------------------------------------------------------
+============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0
+Using --randomly-seed=806951887
+rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-4572\backend
+plugins: anyio-4.15.1, hypothesis-6.170.28, locust-2.48.0, asyncio-1.5.0, cov-7.1.0, randomly-5.1.0, rerunfailures-16.7, xdist-3.8.0
+collected 37 items
+
+tests\test_backup_seed.py ....s                                          [ 13%]
+tests\test_export_roster.py .....                                        [ 27%]
+tests\test_migration_and_dictionary.py ....                              [ 37%]
+tests\test_import_pipeline.py ............                               [ 70%]
+tests\test_pg_live.py ..                                                 [ 75%]
+tests\test_models_constraints.py .........                               [100%]
+
+======================= 36 passed, 1 skipped in 39.66s ========================
+
+[8] 同一套用例的 SQLite 通道（不设上面三个变量）：python -m pytest
+------------------------------------------------------------------------------
+============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0
+Using --randomly-seed=1891369029
+rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-4572\backend
+plugins: anyio-4.15.1, hypothesis-6.170.28, locust-2.48.0, asyncio-1.5.0, cov-7.1.0, randomly-5.1.0, rerunfailures-16.7, xdist-3.8.0
+collected 37 items
+
+tests\test_import_pipeline.py ............                               [ 32%]
+tests\test_migration_and_dictionary.py ....                              [ 43%]
+tests\test_pg_live.py ss                                                 [ 48%]
+tests\test_export_roster.py .....                                        [ 62%]
+tests\test_models_constraints.py .........                               [ 86%]
+tests\test_backup_seed.py .....                                          [100%]
+
+======================= 35 passed, 2 skipped in 13.96s ========================
+
+[9] 复核者数字 vs 交付 evidence 数字（逐项对照）
+------------------------------------------------------------------------------------------
+
+  项目                              | 本次独立重跑              | 交付 evidence             | 结论
+  ------------------------------------------------------------------------------------------------------------
+  空库表数                          | 0                         | 0（pg-migration.txt [1]） | 一致
+  迁移后表数                        | 26                        | 26（[3]）                 | 一致
+  迁移版本                          | bd3f59bed6e5              | bd3f59bed6e5              | 一致
+  灌数后总行数                      | 1091                      | 1091（[5]）               | 一致
+  event / person / participation    | 4 / 500 / 500             | 4 / 500 / 500             | 一致
+  二次 seed 新增名单行              | 0                         | 0（用例断言）             | 一致
+  备份格式                          | custom（pg_dump -Fc）     | custom                    | 一致
+  备份字节                          | 107215                    | 107122                    | 差异属预期
+  恢复后总行数                      | 1091                      | 1091                      | 一致
+  三类 diff（roster/task/benefit）  | 0 / 0 / 0                 | 0 / 0 / 0                 | 一致
+  逐表行数差                        | 26/26 张为 0              | 26/26 张为 0              | 一致
+  结构指纹 列/索引/约束             | 284/45/75                 | 284/45/75                 | 一致
+  逐表内容 sha256 一致              | 26/26                     | 26/26                     | 一致
+  关键唯一约束仍拦截                | 5/5                       | 5/5                       | 一致
+  抽样逐字段比对                    | 3 行 × 3 类全 match       | 3 行 × 3 类全 match       | 一致
+  consistent                        | True                      | True                      | 一致
+  全量用例（真 PG）                 | 36 passed, 1 skipped      | 36 passed, 1 skipped      | 一致
+  全量用例（SQLite）                | 35 passed, 2 skipped      | 35 passed, 2 skipped      | 一致
+
+  备份字节 / sha256 不同的原因：pg_dump 会把「导出时刻」写进自定义归档头，
+  两次导出必然不同（本次 sha256=261637e28c95ac9ebaa06be6258c6d705eb8cb9a564cd9699fb72aed5590b617，交付记录为 be9006e0…d4079）。
+  除此之外，两边的结构性、计数性、内容性数字逐项相同。
+
+[10] 复核者额外做的检查
+------------------------------------------------------------------------------------------
+  · 交付的 evidence/evt10-20261210T033843Z.dump：sha256 与 pg-restore-drill.txt 记录值一致，
+    pg_restore --list 可读，TOC 内含 26 个 TABLE DATA 条目 —— 备份文件不是占位物。
+  · evidence/screenshots/ 下 5 张 PNG 的 sha256 与 manifest.txt 逐行记录一致（本次重新计算比对）。
+  · 5 张截图逐张目视核对（见 [11]，不是只看文件名）。
+
+[11] 5 张截图逐张目视核对（read_image 实际看图，不是只看文件名）
+------------------------------------------------------------------------------------------
+  01-upload.png   真实页面：标题「活动管理 · 名单与合作记录导入」、活动 ID 已填 UUID、
+                  模板下拉=名单、文件=roster-demo.csv，「确认导入」为禁用态（预览前）。✓ 与说明相符
+  02-preview.png  真实预览：页头「共 7 行：新增 2、更新 2、疑似重复 1、错误 2」，
+                  表格 7 行（行号 2–8）逐行给分类与说明；第 5 行「疑似重复（转人工核对）
+                  同名人员（李一诺）且无来源记录号，不自动合并，转人工核对」；
+                  第 6 行「缺少必填项：姓名」、第 7 行「报名状态值非法：已录取」。✓
+  03-receipt.png  真实回执：绿色「导入回执：成功 4 行，失败 0 行，跳过 3 行」+ 同一张 7 行预览表。✓
+  04-retry.png    真实重试：绿色「重试回执：成功 2 行，仍失败 0 行」；输入框只有第 6、7 行两条
+                  修正 JSON（未重传文件），按钮可点。✓
+  05-cooperation-preview.png  第二类模板：模板下拉=合作记录、文件=cooperation-demo.csv，
+                  「共 2 行：新增 2、更新 0、疑似重复 0、错误 0」，机构=野火社区 / 陆离影业。✓
+  结论：5 张都是可辨认的真实界面，没有空白页 / 报错页 / 静态占位图。
+  瑕疵（不阻断）：02/03 的重试输入框 placeholder 写的是 {"line_no":3,"name":"演示九",...}，
+  而当时实际失败行号是 6、7 —— 占位符是写死的示例，与当次状态不一致（见正文「已知边界」）。
+
+[12] 接口层 HTTP 冒烟（真后端 + 真 PostgreSQL，uvicorn 端口 18011）
+     说明：这一步在 [6] 的演练之后、用重建并重新灌数的库跑，只验证接口层行为，
+     不复用 [6] 的快照数字；导出被拒/脱敏、预览分类、回执、单行重试都在这一层验了一遍。
+------------------------------------------------------------------------------
+EVT-10 · 独立复核：接口层 HTTP 冒烟（打真后端 + 真 PostgreSQL 16.9，端口 18011）
+==============================================================================
+活动 UUID：63218063-30df-4d1a-81b5-dcec5a331432（演练数据 EVT-2026-01）
+
+1) GET /api/health -> 200 {"status":"ok","service":"evt-10"}
+
+2) 导出（不带任何身份头）-> 期望被拒
+   -> 403 {"detail":"无导出权限：需要运营编辑角色（EVT-09 授权）"}
+
+3) 导出（X-Roles: viewer）-> 期望被拒
+   -> 403 {"detail":"无导出权限：需要运营编辑角色（EVT-09 授权）"}
+
+4) 导出（X-Roles: ops_editor）-> 期望 200 且联系方式脱敏
+   -> 200  行数=147  脱敏=true  导出记录=58c9aa3d-e49f-4008-bd7d-bb6a9da890cd
+   表头 + 前两行（无字段授权，手机/邮箱应为脱敏值）：
+     姓名,身份,报名状态,所在机构,手机,邮箱,来源渠道,来源记录号
+     曹明轩,"participant,volunteer",pending,北屿设计,139****1442,d*******@example.test,feishu,SEED-R-0442
+     沈望舒,participant,pending,陆离影业,139****1238,d*******@example.test,feishu,SEED-R-0238
+
+5) 预览：两行（一行新增、一行缺姓名）
+   -> 200 counts={"rows": 2, "new": 1, "update": 0, "duplicate": 0, "error": 1}
+      line 2: new / pending / 来源记录号未命中，新增
+      line 3: error / pending / 缺少必填项：姓名
+
+6) 确认导入 -> 逐行回执
+   -> 200 success=1 failed=0 skipped=1
+
+7) 重试：只提交第 3 行修正值（不重传文件）
+   -> 200 success=1 failed=0
+
+8) 批次状态
+   -> 200 status=applied counts={"new": 2, "update": 0, "duplicate": 0, "error": 1}
+
+结论：7 组路由全部可达；导出在无角色/无权限角色下均被拒绝（403），有权限时输出脱敏值并写导出记录（X-Export-Id）。
+
+[13] 复核时发现的一个可复跑注意点（不是缺陷，是环境限制）
+--------------------------------------------------------------------------------
+  现象：在「进程只能写工作区」的受限环境里，单跑 AC9 那条用例会失败：
+        python -m pytest tests/test_pg_live.py::test_pg_backup_restore_drill_reconciles
+        RuntimeError: pg_dump 失败：pg_dump: error: could not open output file
+        "C:\\Users\\...\\AppData\\Local\\Temp\\pytest-of-...\\run-...\\evt10-...dump": Permission denied
+  原因：pytest 的 tmp_path 在系统临时目录，pg_dump 子进程写不进去；与本单代码无关。
+  处理：加 --basetemp 指到工作区内即可通过（本次复核就是这么跑通的）：
+        python -m pytest tests/test_pg_live.py::test_pg_backup_restore_drill_reconciles -v --basetemp ./.pytest-tmp
+        -> 1 passed
+  普通环境（不在这种沙箱里）不需要这个参数，README 已写明；本次把它记下来，避免审核者在同类环境里卡住。

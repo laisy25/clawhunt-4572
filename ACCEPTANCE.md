@@ -11,6 +11,8 @@
   [evidence/restore-drill-20261210T033845Z.json](evidence/restore-drill-20261210T033845Z.json)
 - 迁移与演练数据：[evidence/pg-migration.txt](evidence/pg-migration.txt)
 - 界面截图（交付方式要求的关键页面截图）：[evidence/screenshots/](evidence/screenshots/)（5 张，Playwright headless Chromium 打真实后端）
+- 独立复核重跑：[evidence/review-rerun.txt](evidence/review-rerun.txt)（另起新实例与新库，从空库重走全链路，
+  与上面各记录逐项对照；含接口层 HTTP 冒烟与 5 张截图的目视核对）
 
 命令约定（PG 模式）：单条用例用
 `python -m pytest tests/<文件>::<用例名> -v`，此处不逐条重复；环境变量为
@@ -84,6 +86,9 @@
   - `test_export_full_contacts_when_authorized`：有字段授权时输出完整联系方式，`masked=False`。
   - `test_export_filters_by_status_and_role`：按报名状态、身份筛选生效；`fmt=xlsx` 输出为 zip 头 `PK`。
 - 结果：通过。鉴权与字段授权都走 `AuthzStub`（EVT-09 组件的桩），集成时替换实现、接口签名不变。
+  接口层同样被验证（[evidence/review-rerun.txt](evidence/review-rerun.txt) 段 [12]）：不带 `X-Roles` 或只给
+  `viewer` 时 `GET /api/events/{id}/exports/roster` 返回 403；给 `ops_editor` 时 200、`X-Export-Masked: true`、
+  响应头带 `X-Export-Id`，导出内容手机/邮箱为 `139****1442` / `d*******@example.test` 形式。
 
 ### 6. 数据库约束：直接写库验证（不经过应用层判断）
 
@@ -133,7 +138,10 @@
   - **26 张表逐表行数差全为 0**，总行数 1091 → 1091；
   - 结构指纹（列 284 / 索引 45 / 约束 75）源库与恢复库一致；
   - 每张表内容 sha256 一致；名单、任务、权益各抽样 3 行逐字段一致；
-  - 5 个关键唯一约束在恢复库里仍能拦住重复写入（复制一行原数据 → `duplicate key value violates unique constraint`）；
+  - 5 个关键唯一约束在恢复库里仍能拦住重复写入：对每张表做一次
+    `INSERT INTO <表> SELECT gen_random_uuid(), <其余列> FROM <表> WHERE <部分索引谓词> LIMIT 1`，
+    期望被唯一索引拒绝；报告里逐条记 `blocked`、`predicate` 与数据库返回的约束名
+    （`rows_copied` 记 0 是因为整个 INSERT 被拒、事务回滚，不是「没复制行」）；
   - 恢复库里 500 条参与记录、4 场活动、`alembic_version` 也是 `bd3f59bed6e5`。
 - 同族用例：`tests/test_backup_seed.py::test_backup_restore_drill_reconciles_counts`（SQLite 通道共用同一套
   对账逻辑；PG 模式下跳过，因为真库演练已由 `test_pg_live.py` 覆盖）、

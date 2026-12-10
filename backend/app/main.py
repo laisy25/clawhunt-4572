@@ -28,8 +28,13 @@ app.add_middleware(
 
 
 def actor_of(request: Request) -> tuple[str, set[str]]:
-    actor = request.headers.get("X-Actor", "unknown")
-    roles = {r.strip() for r in request.headers.get("X-Roles", "ops_editor").split(",") if r.strip()}
+    """身份与角色只从请求头读取；不带 X-Roles 视为「无任何角色」，导出会被拒绝。
+
+    调用方（桌面端管理页）自己带 ``X-Actor`` / ``X-Roles``；EVT-09 鉴权组件接入后，
+    这里换成从会话/令牌解析角色，接口签名不变。
+    """
+    actor = request.headers.get("X-Actor", "anonymous")
+    roles = {r.strip() for r in request.headers.get("X-Roles", "").split(",") if r.strip()}
     return actor, roles
 
 
