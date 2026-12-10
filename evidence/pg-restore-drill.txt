@@ -1,0 +1,92 @@
+EVT-10 · 恢复演练记录（真 PostgreSQL：pg_dump -Fc → pg_restore --clean）
+================================================================
+源库：evt10（PostgreSQL 16.9，26 张表，迁移版本 bd3f59bed6e5）
+恢复库：evt10_restore（PostgreSQL 16.9，26 张表，迁移版本 bd3f59bed6e5）
+备份：pg_dump (PostgreSQL) 16.9，107122 字节，sha256=be9006e0f0eab477570079c2e7fb4f9c5e91e07015bbeaaa52aa4c8d711d4079
+      C:\Users\36315\Documents\deepseek-harness\default-workspace\_pg\ext\pgsql\bin\pg_dump.exe --format=custom --no-owner --no-privileges --file C:\Users\36315\Documents\deepseek-harness\default-workspace\_pg\tmp45720\run-20261210T033843343026\evt10-20261210T033843Z.dump -h 127.0.0.1 -p 45720 -U postgres -d evt10
+恢复：pg_restore (PostgreSQL) 16.9
+      C:\Users\36315\Documents\deepseek-harness\default-workspace\_pg\ext\pgsql\bin\pg_restore.exe --clean --if-exists --no-owner --no-privileges -h 127.0.0.1 -p 45720 -U postgres -d evt10_restore C:\Users\36315\Documents\deepseek-harness\default-workspace\_pg\tmp45720\run-20261210T033843343026\evt10-20261210T033843Z.dump
+完整 JSON 对账报告：restore-drill-20261210T033845Z.json（同目录）
+保留的备份文件：evt10-20261210T033843Z.dump
+
+[命令] python -m scripts.restore_drill --report-dir <evidence> --workdir <workspace tmp>
+{
+  "method": "pg_dump -Fc → pg_restore --clean",
+  "source": {
+    "database": "evt10",
+    "server_version": "16.9",
+    "alembic_version": "bd3f59bed6e5",
+    "tables": 26
+  },
+  "target": {
+    "database": "evt10_restore",
+    "server_version": "16.9",
+    "alembic_version": "bd3f59bed6e5",
+    "tables": 26
+  },
+  "backup_file": "C:\\Users\\36315\\Documents\\deepseek-harness\\default-workspace\\_pg\\tmp45720\\run-20261210T033843343026\\evt10-20261210T033843Z.dump",
+  "backup_bytes": 107122,
+  "tables": 26,
+  "rows_before": 1091,
+  "rows_after": 1091,
+  "before": {
+    "roster": 500,
+    "task": 12,
+    "benefit": 4
+  },
+  "after": {
+    "roster": 500,
+    "task": 12,
+    "benefit": 4
+  },
+  "diff": {
+    "roster": 0,
+    "task": 0,
+    "benefit": 0
+  },
+  "table_diff": {
+    "agreement_allocation": 0,
+    "alembic_version": 0,
+    "annual_agreement": 0,
+    "area": 0,
+    "asset": 0,
+    "audit_log": 0,
+    "benefit": 0,
+    "benefit_delivery": 0,
+    "checkin": 0,
+    "cooperation": 0,
+    "event": 0,
+    "export_record": 0,
+    "import_batch": 0,
+    "import_row": 0,
+    "material": 0,
+    "org": 0,
+    "participation": 0,
+    "person": 0,
+    "post": 0,
+    "project": 0,
+    "project_entry": 0,
+    "round": 0,
+    "score": 0,
+    "session": 0,
+    "shift": 0,
+    "task": 0
+  },
+  "checks": {
+    "metric_counts_equal": true,
+    "all_table_counts_equal": true,
+    "schema_equal": true,
+    "content_digests_equal": true,
+    "unique_constraints_enforced": true
+  },
+  "consistent": true,
+  "report_file": "C:\\Users\\36315\\Documents\\deepseek-harness\\default-workspace\\deliveries\\clawhunt-4572\\evidence\\restore-drill-20261210T033845Z.json"
+}
+
+对账要点（详见 JSON）：
+  · 三类口径 before={'roster': 500, 'task': 12, 'benefit': 4} after={'roster': 500, 'task': 12, 'benefit': 4} diff={'roster': 0, 'task': 0, 'benefit': 0}
+  · 逐表行数 diff 全 0：26 张表，合计 1091 行 → 1091 行
+  · 结构指纹：列 284 项、索引 45 项、约束 75 项，全部一致
+  · 内容摘要：26 张表 sha256 全部一致；名单/任务/权益各抽样 9 行逐字段一致
+  · 关键唯一约束在恢复库仍拦截重复写入：uq_checkin_active_participation, uq_event_code, uq_participation_event_person, uq_score_active, uq_session_event_code
+  · consistent = True；checks = {"metric_counts_equal": true, "all_table_counts_equal": true, "schema_equal": true, "content_digests_equal": true, "unique_constraints_enforced": true}

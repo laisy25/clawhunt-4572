@@ -1,0 +1,5 @@
+# 统一以 LF 入库，避免 Windows 检出把源码改成 CRLF
+* text=auto eol=lf
+
+*.png binary
+*.dump binary

@@ -1,0 +1,13 @@
+# EVT-10 桌面端导入页面截图（Playwright headless Chromium 实拍）
+页面：http://127.0.0.1:8000/（后端同一端口托管 frontend/dist，并调用真实导入接口）
+活动：c927828b-eead-4ec2-bd66-64c0ff6a52a4（EVT-2026-01 春季多日工作坊，演练数据 500 条名单）
+视口：1280x960，device_scale_factor=2，full_page
+抓取时间：2026-12-10T03:50:15+00:00
+复跑：python scripts/capture_screenshots.py --base-url http://127.0.0.1:8000 --event-id <活动 UUID>
+
+文件	说明	sha256	大小
+01-upload.png	导入页初始态：填入活动、选择名单模板与 xlsx/csv 文件后（预览前）	sha256=37e6cecd4b7a840198564a3754dbf98b6a9f69755a6b401b5bc4f7af3253fe27	91090 bytes
+02-preview.png	预览结果：7 行分为新增 2 / 更新 2 / 疑似重复 1（转人工核对）/ 错误 2，逐行给原因	sha256=75537f7f06a8c5d1ce7e0da043a96d5a985d015acb8debfc59098cea6b526e6e	203111 bytes
+03-receipt.png	确认导入后的逐行回执：成功 4 行、失败 0 行、跳过 3 行（疑似重复与错误行未写入）	sha256=e9ea89888608a27d8872bdad4f38f50af797fc7088b904bc15007631bee17495	215334 bytes
+04-retry.png	失败行单独修正后重试：只提交第 6、7 行修正值，回执成功 2 行，未重传文件	sha256=213d958765c4371f780bbb129db8547badfa638924515fdc25a7f761cf2a9e30	219895 bytes
+05-cooperation-preview.png	第二类模板：合作记录导入预览（机构 + 合作阶段 + 权益，2 行均为新增）	sha256=37f529702b595c0f8999f1c0cf32683e391920e321a76739d52c6ab77cdf2f3f	121276 bytes

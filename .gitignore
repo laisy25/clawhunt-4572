@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+.pytest-tmp/
+
+# 本地 SQLite 与临时库（演练数据用 PostgreSQL，库文件不入库）
+*.db
+*.sqlite
+*.sqlite3
+
+# 前端依赖（frontend/dist 构建产物需要提交）
+node_modules/
+
+# 日志与临时目录
+*.log
+.drill-work*/

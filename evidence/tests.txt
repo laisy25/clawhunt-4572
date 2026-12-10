@@ -1,0 +1,45 @@
+EVT-10 · 自动化测试实跑输出（连真 PostgreSQL 16.9）
+================================================================
+命令（在 deliveries/clawhunt-4572/backend 下）：
+  set EVT10_TEST_PG_URL=postgresql+psycopg://postgres@127.0.0.1:45720/evt10_test
+  set EVT10_TEST_PG_RESTORE_URL=postgresql+psycopg://postgres@127.0.0.1:45720/evt10_test_restore
+  set EVT10_PG_BIN=<PostgreSQL 16.9 bin 目录>
+  python -m pytest
+说明：测试库由 Alembic 迁到 head 后逐用例 TRUNCATE，整套断言直接打在 PostgreSQL 16.9 上；
+      test_pg_live.py 的两条真库用例（空库迁移、pg_dump/pg_restore 恢复对账）不跳过。
+      1 skipped 是只验证 SQLite 通道的那条恢复演练用例（PG 模式下由 test_pg_live.py 覆盖）。
+      --basetemp 指向工作区内目录，因为本机 pg_dump 只能写工作区（受限环境特例）。
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-4572\backend
+plugins: anyio-4.16.0, platformdirs-4.14.9, cov-7.1.0
+collected 37 items
+
+tests\test_backup_seed.py ..s..                                          [ 13%]
+tests\test_export_roster.py .....                                        [ 27%]
+tests\test_import_pipeline.py ............                               [ 59%]
+tests\test_migration_and_dictionary.py ....                              [ 70%]
+tests\test_models_constraints.py .........                               [ 94%]
+tests\test_pg_live.py ..                                                 [100%]
+
+======================= 36 passed, 1 skipped in 42.52s ========================
+
+================================================================
+附：同一套用例的 SQLite 本地通道（不设上面三个变量，跳过 2 条真库用例）
+================================================================
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-4572\backend
+plugins: anyio-4.16.0, platformdirs-4.14.9, cov-7.1.0
+collected 37 items
+
+tests\test_backup_seed.py .....                                          [ 13%]
+tests\test_export_roster.py .....                                        [ 27%]
+tests\test_import_pipeline.py ............                               [ 59%]
+tests\test_migration_and_dictionary.py ....                              [ 70%]
+tests\test_models_constraints.py .........                               [ 94%]
+tests\test_pg_live.py ss                                                 [100%]
+
+======================= 35 passed, 2 skipped in 14.59s ========================

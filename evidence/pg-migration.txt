@@ -1,0 +1,101 @@
+EVT-10 · PostgreSQL 16.9 实跑记录：空库迁移 + 演练数据
+================================================================
+实例：PostgreSQL 16.9（Windows x64），数据目录 _pg/data45720，端口 45720，
+      initdb --encoding=UTF8 --locale-provider=icu --icu-locale=zh-CN（汉字可正常参与排序/相似度）
+工具：pg_dump (PostgreSQL) 16.9；pg_restore (PostgreSQL) 16.9
+每段都是命令原样输出，命令写在该段标题里。退出码：EMPTY_EXIT=0   MIGRATE_EXIT=0   SEED_EXIT=0   DRILL_EXIT=0
+注意：pg_dump 写入的临时目录在本机受限（只能写工作区），所以演练用 --workdir 指定了工作区内目录；
+      普通环境下不传 --workdir 即可（走系统临时目录）。
+
+[1] 建库后、迁移前：python -m scripts.pg_inventory
+采集时间(UTC): 2026-12-10T03:38:36+00:00
+连接串: postgresql+psycopg://postgres@127.0.0.1:45720/evt10
+服务端: PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit
+库: evt10  编码: UTF8  LC_COLLATE: C  LC_CTYPE: C  区域提供者: icu  ICU 区域: zh-CN
+表数量: 0（含 alembic_version）
+迁移版本: （未迁移）
+逐表行数:
+行数合计: 0
+
+[2] python -m alembic upgrade head
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> bd3f59bed6e5, baseline data model
+
+[3] 迁移后：python -m scripts.pg_inventory
+采集时间(UTC): 2026-12-10T03:38:38+00:00
+连接串: postgresql+psycopg://postgres@127.0.0.1:45720/evt10
+服务端: PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit
+库: evt10  编码: UTF8  LC_COLLATE: C  LC_CTYPE: C  区域提供者: icu  ICU 区域: zh-CN
+表数量: 26（含 alembic_version）
+迁移版本: bd3f59bed6e5
+逐表行数:
+  agreement_allocation   0
+  alembic_version        1
+  annual_agreement       0
+  area                   0
+  asset                  0
+  audit_log              0
+  benefit                0
+  benefit_delivery       0
+  checkin                0
+  cooperation            0
+  event                  0
+  export_record          0
+  import_batch           0
+  import_row             0
+  material               0
+  org                    0
+  participation          0
+  person                 0
+  post                   0
+  project                0
+  project_entry          0
+  round                  0
+  score                  0
+  session                0
+  shift                  0
+  task                   0
+行数合计: 1
+
+[4] python -m scripts.seed_drills --roster 500
+{'events': 4, 'date_tbd_events': 1, 'areas': 6, 'persons': 500, 'participations': 500, 'seed_version': '2026-03-v1', 'roster_rows_created': 500}
+
+[5] 灌数据后：python -m scripts.pg_inventory
+采集时间(UTC): 2026-12-10T03:38:42+00:00
+连接串: postgresql+psycopg://postgres@127.0.0.1:45720/evt10
+服务端: PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit
+库: evt10  编码: UTF8  LC_COLLATE: C  LC_CTYPE: C  区域提供者: icu  ICU 区域: zh-CN
+表数量: 26（含 alembic_version）
+迁移版本: bd3f59bed6e5
+逐表行数:
+  agreement_allocation   0
+  alembic_version        1
+  annual_agreement       0
+  area                   6
+  asset                  4
+  audit_log              0
+  benefit                4
+  benefit_delivery       0
+  checkin                7
+  cooperation            4
+  event                  4
+  export_record          0
+  import_batch           0
+  import_row             0
+  material               4
+  org                    10
+  participation          500
+  person                 500
+  post                   8
+  project                6
+  project_entry          6
+  round                  2
+  score                  6
+  session                3
+  shift                  4
+  task                   12
+行数合计: 1091
+
+结论：空库 0 张表 → alembic upgrade head 一次跑通 → 26 张表（25 张业务表 + alembic_version），
+      迁移版本 bd3f59bed6e5；演练数据一次生成 4 场活动 / 500 条名单 / 1091 行。

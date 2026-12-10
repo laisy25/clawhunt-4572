@@ -1,0 +1,616 @@
+{
+  "generated_at": "2026-12-10T03:38:45+00:00",
+  "before": {
+    "roster": 500,
+    "task": 12,
+    "benefit": 4
+  },
+  "after": {
+    "roster": 500,
+    "task": 12,
+    "benefit": 4
+  },
+  "diff": {
+    "roster": 0,
+    "task": 0,
+    "benefit": 0
+  },
+  "consistent": true,
+  "detail": {
+    "roster": {
+      "backup": 500,
+      "restored": 500
+    },
+    "task": {
+      "backup": 12,
+      "restored": 12
+    },
+    "benefit": {
+      "backup": 4,
+      "restored": 4
+    }
+  },
+  "database_url_mode": "postgresql",
+  "source": {
+    "database": "evt10",
+    "server_version": "16.9",
+    "alembic_version": "bd3f59bed6e5",
+    "tables": 26
+  },
+  "target": {
+    "database": "evt10_restore",
+    "server_version": "16.9",
+    "alembic_version": "bd3f59bed6e5",
+    "tables": 26
+  },
+  "tables": {
+    "agreement_allocation": {
+      "source": 0,
+      "restored": 0,
+      "diff": 0
+    },
+    "alembic_version": {
+      "source": 1,
+      "restored": 1,
+      "diff": 0
+    },
+    "annual_agreement": {
+      "source": 0,
+      "restored": 0,
+      "diff": 0
+    },
+    "area": {
+      "source": 6,
+      "restored": 6,
+      "diff": 0
+    },
+    "asset": {
+      "source": 4,
+      "restored": 4,
+      "diff": 0
+    },
+    "audit_log": {
+      "source": 0,
+      "restored": 0,
+      "diff": 0
+    },
+    "benefit": {
+      "source": 4,
+      "restored": 4,
+      "diff": 0
+    },
+    "benefit_delivery": {
+      "source": 0,
+      "restored": 0,
+      "diff": 0
+    },
+    "checkin": {
+      "source": 7,
+      "restored": 7,
+      "diff": 0
+    },
+    "cooperation": {
+      "source": 4,
+      "restored": 4,
+      "diff": 0
+    },
+    "event": {
+      "source": 4,
+      "restored": 4,
+      "diff": 0
+    },
+    "export_record": {
+      "source": 0,
+      "restored": 0,
+      "diff": 0
+    },
+    "import_batch": {
+      "source": 0,
+      "restored": 0,
+      "diff": 0
+    },
+    "import_row": {
+      "source": 0,
+      "restored": 0,
+      "diff": 0
+    },
+    "material": {
+      "source": 4,
+      "restored": 4,
+      "diff": 0
+    },
+    "org": {
+      "source": 10,
+      "restored": 10,
+      "diff": 0
+    },
+    "participation": {
+      "source": 500,
+      "restored": 500,
+      "diff": 0
+    },
+    "person": {
+      "source": 500,
+      "restored": 500,
+      "diff": 0
+    },
+    "post": {
+      "source": 8,
+      "restored": 8,
+      "diff": 0
+    },
+    "project": {
+      "source": 6,
+      "restored": 6,
+      "diff": 0
+    },
+    "project_entry": {
+      "source": 6,
+      "restored": 6,
+      "diff": 0
+    },
+    "round": {
+      "source": 2,
+      "restored": 2,
+      "diff": 0
+    },
+    "score": {
+      "source": 6,
+      "restored": 6,
+      "diff": 0
+    },
+    "session": {
+      "source": 3,
+      "restored": 3,
+      "diff": 0
+    },
+    "shift": {
+      "source": 4,
+      "restored": 4,
+      "diff": 0
+    },
+    "task": {
+      "source": 12,
+      "restored": 12,
+      "diff": 0
+    }
+  },
+  "table_diff": {
+    "agreement_allocation": 0,
+    "alembic_version": 0,
+    "annual_agreement": 0,
+    "area": 0,
+    "asset": 0,
+    "audit_log": 0,
+    "benefit": 0,
+    "benefit_delivery": 0,
+    "checkin": 0,
+    "cooperation": 0,
+    "event": 0,
+    "export_record": 0,
+    "import_batch": 0,
+    "import_row": 0,
+    "material": 0,
+    "org": 0,
+    "participation": 0,
+    "person": 0,
+    "post": 0,
+    "project": 0,
+    "project_entry": 0,
+    "round": 0,
+    "score": 0,
+    "session": 0,
+    "shift": 0,
+    "task": 0
+  },
+  "missing_tables": [],
+  "table_total": {
+    "source": 1091,
+    "restored": 1091
+  },
+  "schema": {
+    "columns": {
+      "equal": true,
+      "count_left": 284,
+      "count_right": 284,
+      "only_in_source": [],
+      "only_in_restored": []
+    },
+    "indexes": {
+      "equal": true,
+      "count_left": 45,
+      "count_right": 45,
+      "only_in_source": [],
+      "only_in_restored": []
+    },
+    "constraints": {
+      "equal": true,
+      "count_left": 75,
+      "count_right": 75,
+      "only_in_source": [],
+      "only_in_restored": []
+    }
+  },
+  "content": {
+    "agreement_allocation": {
+      "rows": 0,
+      "source_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restored_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "match": true
+    },
+    "alembic_version": {
+      "rows": 1,
+      "source_digest": "a6bb13a7c88cfab60820d043ab36495903c3f31470888081b3a6e0357ec16147",
+      "restored_digest": "a6bb13a7c88cfab60820d043ab36495903c3f31470888081b3a6e0357ec16147",
+      "match": true
+    },
+    "annual_agreement": {
+      "rows": 0,
+      "source_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restored_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "match": true
+    },
+    "area": {
+      "rows": 6,
+      "source_digest": "3c523634d03abe5780c751115ade7b4bd6d8d28c78235ba92ca946e715d3a700",
+      "restored_digest": "3c523634d03abe5780c751115ade7b4bd6d8d28c78235ba92ca946e715d3a700",
+      "match": true
+    },
+    "asset": {
+      "rows": 4,
+      "source_digest": "916aa5332b75818ddab74013d2e0e8c75182b10b82db83c59f69900c3d5d4634",
+      "restored_digest": "916aa5332b75818ddab74013d2e0e8c75182b10b82db83c59f69900c3d5d4634",
+      "match": true
+    },
+    "audit_log": {
+      "rows": 0,
+      "source_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restored_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "match": true
+    },
+    "benefit": {
+      "rows": 4,
+      "source_digest": "47f29ddbbd4b56b5daae9b9818f68373e976a426b19b1c47bf991c93791bdf0f",
+      "restored_digest": "47f29ddbbd4b56b5daae9b9818f68373e976a426b19b1c47bf991c93791bdf0f",
+      "match": true
+    },
+    "benefit_delivery": {
+      "rows": 0,
+      "source_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restored_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "match": true
+    },
+    "checkin": {
+      "rows": 7,
+      "source_digest": "8901c4ccbc85830c55a7b99d0cf1b6604e53f772e544b82e4f064a04b4d9caac",
+      "restored_digest": "8901c4ccbc85830c55a7b99d0cf1b6604e53f772e544b82e4f064a04b4d9caac",
+      "match": true
+    },
+    "cooperation": {
+      "rows": 4,
+      "source_digest": "63644d71fd269eae76013aa2d27b0919eb6567bb73172da42c1adefee3d0a115",
+      "restored_digest": "63644d71fd269eae76013aa2d27b0919eb6567bb73172da42c1adefee3d0a115",
+      "match": true
+    },
+    "event": {
+      "rows": 4,
+      "source_digest": "c7b8fe14b04f0bde2f319245734b2c2d9fcb7f9c6a7aae382d405fb19d0f449e",
+      "restored_digest": "c7b8fe14b04f0bde2f319245734b2c2d9fcb7f9c6a7aae382d405fb19d0f449e",
+      "match": true
+    },
+    "export_record": {
+      "rows": 0,
+      "source_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restored_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "match": true
+    },
+    "import_batch": {
+      "rows": 0,
+      "source_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restored_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "match": true
+    },
+    "import_row": {
+      "rows": 0,
+      "source_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restored_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "match": true
+    },
+    "material": {
+      "rows": 4,
+      "source_digest": "22eb542924a8b036315afbf82791ef2c760d7aba578df4b34b72348c0ee863a7",
+      "restored_digest": "22eb542924a8b036315afbf82791ef2c760d7aba578df4b34b72348c0ee863a7",
+      "match": true
+    },
+    "org": {
+      "rows": 10,
+      "source_digest": "e652935708194c14ac5022ae244e0f6975697f5e2b58a6c3364f63bb0977a444",
+      "restored_digest": "e652935708194c14ac5022ae244e0f6975697f5e2b58a6c3364f63bb0977a444",
+      "match": true
+    },
+    "participation": {
+      "rows": 500,
+      "source_digest": "a7b42d00782e1815a7d16b0c358afb916f0b8d64063157f5ee3ffd308e0e00ec",
+      "restored_digest": "a7b42d00782e1815a7d16b0c358afb916f0b8d64063157f5ee3ffd308e0e00ec",
+      "match": true
+    },
+    "person": {
+      "rows": 500,
+      "source_digest": "a3d1eb4ea723295bc040b058314f771b949cf24cc065d991d5aa1f661be222cb",
+      "restored_digest": "a3d1eb4ea723295bc040b058314f771b949cf24cc065d991d5aa1f661be222cb",
+      "match": true
+    },
+    "post": {
+      "rows": 8,
+      "source_digest": "6008e4f4c68fae986576cc00e3c1a7df07e2a4e0efdb29f739cc3e07505b0938",
+      "restored_digest": "6008e4f4c68fae986576cc00e3c1a7df07e2a4e0efdb29f739cc3e07505b0938",
+      "match": true
+    },
+    "project": {
+      "rows": 6,
+      "source_digest": "451f14bb0b122590547be8f0712b5448570623115323503b93e678041abba875",
+      "restored_digest": "451f14bb0b122590547be8f0712b5448570623115323503b93e678041abba875",
+      "match": true
+    },
+    "project_entry": {
+      "rows": 6,
+      "source_digest": "a28e0e50284ec2c9f3dacbdfeb3605c5805b6adf6954dc6f656b0111cd73820b",
+      "restored_digest": "a28e0e50284ec2c9f3dacbdfeb3605c5805b6adf6954dc6f656b0111cd73820b",
+      "match": true
+    },
+    "round": {
+      "rows": 2,
+      "source_digest": "cf73359e996063c7b2a1b84a3926c49b6e22ab6aaa7fd59a44a8d43fd548598b",
+      "restored_digest": "cf73359e996063c7b2a1b84a3926c49b6e22ab6aaa7fd59a44a8d43fd548598b",
+      "match": true
+    },
+    "score": {
+      "rows": 6,
+      "source_digest": "a07573a4ec9bf2991d52bcff26ee68bba56fc4cce7436e8d6d79e1e9d54de745",
+      "restored_digest": "a07573a4ec9bf2991d52bcff26ee68bba56fc4cce7436e8d6d79e1e9d54de745",
+      "match": true
+    },
+    "session": {
+      "rows": 3,
+      "source_digest": "b3e170db50056d7cd409b9ebe39982e0d805cd81842fc5f95f0f99a42a4702c0",
+      "restored_digest": "b3e170db50056d7cd409b9ebe39982e0d805cd81842fc5f95f0f99a42a4702c0",
+      "match": true
+    },
+    "shift": {
+      "rows": 4,
+      "source_digest": "2f8b06f57a0eb525425a64be7f0a455bdc17f77635b78df2d4c27fed6e23fdae",
+      "restored_digest": "2f8b06f57a0eb525425a64be7f0a455bdc17f77635b78df2d4c27fed6e23fdae",
+      "match": true
+    },
+    "task": {
+      "rows": 12,
+      "source_digest": "b8c8fa856e58e7e4d37b6948a7b0d28bb3dce5a4b028865f8a4ab9687d9b0abc",
+      "restored_digest": "b8c8fa856e58e7e4d37b6948a7b0d28bb3dce5a4b028865f8a4ab9687d9b0abc",
+      "match": true
+    }
+  },
+  "samples": {
+    "roster": {
+      "table": "participation",
+      "rows_compared": 3,
+      "match": true,
+      "sample": [
+        {
+          "event_id": "1e73ba06-0d0a-4100-90c8-196372dc2d39",
+          "person_id": "2e547b2f-7d67-422d-ae92-ed400939e26d",
+          "roles": "[\"participant\"]",
+          "registration_status": "waitlist",
+          "source_channel": "feishu",
+          "source_record_no": "SEED-R-0161",
+          "id": "0062bbdb-c43e-45e2-9c2a-cc9f0e4e4773",
+          "created_at": "2026-12-10T03:38:40.182278+00:00",
+          "created_by": "seed",
+          "updated_at": "2026-12-10T03:38:40.182278+00:00",
+          "deleted_at": null
+        },
+        {
+          "event_id": "e1d16451-11f8-4caa-91f0-94fb0fafca87",
+          "person_id": "7f12e87b-bbc0-402f-96da-4654122c7026",
+          "roles": "[\"volunteer\"]",
+          "registration_status": "waitlist",
+          "source_channel": "feishu",
+          "source_record_no": "SEED-R-0251",
+          "id": "00869ecb-f1e7-4c9b-b74b-ef9943a48423",
+          "created_at": "2026-12-10T03:38:40.182278+00:00",
+          "created_by": "seed",
+          "updated_at": "2026-12-10T03:38:40.182278+00:00",
+          "deleted_at": null
+        },
+        {
+          "event_id": "423786dc-9eb8-47e2-b95f-c1d67afca883",
+          "person_id": "92205dff-3fd4-43a1-8ae8-9281dafdc53d",
+          "roles": "[\"participant\", \"media\"]",
+          "registration_status": "pending",
+          "source_channel": "feishu",
+          "source_record_no": "SEED-R-0124",
+          "id": "00a0a651-fbed-4072-80ce-8b275e227330",
+          "created_at": "2026-12-10T03:38:40.182278+00:00",
+          "created_by": "seed",
+          "updated_at": "2026-12-10T03:38:40.182278+00:00",
+          "deleted_at": null
+        }
+      ]
+    },
+    "task": {
+      "table": "task",
+      "rows_compared": 3,
+      "match": true,
+      "sample": [
+        {
+          "event_id": "423786dc-9eb8-47e2-b95f-c1d67afca883",
+          "title": "EVT-2026-01 任务-1",
+          "status": "doing",
+          "owner": "执行1",
+          "due_date": null,
+          "id": "054ac188-ec24-4c3a-8c3b-db9434e0e5df",
+          "created_at": "2026-12-10T03:38:40.182278+00:00",
+          "created_by": "seed",
+          "updated_at": "2026-12-10T03:38:40.182278+00:00",
+          "deleted_at": null
+        },
+        {
+          "event_id": "1e73ba06-0d0a-4100-90c8-196372dc2d39",
+          "title": "EVT-2026-02 任务-1",
+          "status": "doing",
+          "owner": "执行2",
+          "due_date": null,
+          "id": "086da40f-b47b-4fd3-91e0-60bb2eef861b",
+          "created_at": "2026-12-10T03:38:40.182278+00:00",
+          "created_by": "seed",
+          "updated_at": "2026-12-10T03:38:40.182278+00:00",
+          "deleted_at": null
+        },
+        {
+          "event_id": "69d3ba40-4b75-4c41-8811-21be3313b567",
+          "title": "EVT-2026-03 任务-3",
+          "status": "todo",
+          "owner": "执行3",
+          "due_date": null,
+          "id": "485d0333-4431-4280-9cab-de2d73527e53",
+          "created_at": "2026-12-10T03:38:40.182278+00:00",
+          "created_by": "seed",
+          "updated_at": "2026-12-10T03:38:40.182278+00:00",
+          "deleted_at": null
+        }
+      ]
+    },
+    "benefit": {
+      "table": "benefit",
+      "rows_compared": 3,
+      "match": true,
+      "sample": [
+        {
+          "code": "BEN-EVT-2026-03-03",
+          "event_id": "69d3ba40-4b75-4c41-8811-21be3313b567",
+          "cooperation_id": "2a0cfc69-2eb8-4725-8ee5-8e3f01aeec3d",
+          "provider_org_id": "abd5a702-43f0-400a-8a19-3abcc4a803dd",
+          "receiver_org_id": "23fe9029-29d0-469f-8ccf-4023d7490d5e",
+          "title": "现场展位",
+          "unit": "个",
+          "quantity_planned": 2,
+          "amount_cents": 123000,
+          "currency": "CNY",
+          "status": "planned",
+          "id": "20b2b2ca-96fe-445e-aa61-e72e840e0524",
+          "created_at": "2026-12-10T03:38:40.182278+00:00",
+          "created_by": "seed",
+          "updated_at": "2026-12-10T03:38:40.182278+00:00",
+          "deleted_at": null
+        },
+        {
+          "code": "BEN-EVT-2026-01-01",
+          "event_id": "423786dc-9eb8-47e2-b95f-c1d67afca883",
+          "cooperation_id": "b0accf32-0969-422b-a8dd-af8f1aa38892",
+          "provider_org_id": "3acbd0e8-6c96-4624-b284-0f286e1efc55",
+          "receiver_org_id": "23fe9029-29d0-469f-8ccf-4023d7490d5e",
+          "title": "现场展位",
+          "unit": "个",
+          "quantity_planned": 3,
+          "amount_cents": 121000,
+          "currency": "CNY",
+          "status": "planned",
+          "id": "31089457-561e-4a0c-8d79-2baaf35a4cc4",
+          "created_at": "2026-12-10T03:38:40.182278+00:00",
+          "created_by": "seed",
+          "updated_at": "2026-12-10T03:38:40.182278+00:00",
+          "deleted_at": null
+        },
+        {
+          "code": "BEN-EVT-2026-04-04",
+          "event_id": "e1d16451-11f8-4caa-91f0-94fb0fafca87",
+          "cooperation_id": "bea1e883-f8bf-4888-b46d-6a3bc386ca34",
+          "provider_org_id": "aa33ed53-151e-459a-b98a-7efc23a0b590",
+          "receiver_org_id": "a32a0929-9a94-4bff-b1f4-26d50152faba",
+          "title": "现场展位",
+          "unit": "个",
+          "quantity_planned": 3,
+          "amount_cents": 124000,
+          "currency": "CNY",
+          "status": "planned",
+          "id": "7ead9687-227d-4ed3-80f5-8d98af45e8ce",
+          "created_at": "2026-12-10T03:38:40.182278+00:00",
+          "created_by": "seed",
+          "updated_at": "2026-12-10T03:38:40.182278+00:00",
+          "deleted_at": null
+        }
+      ]
+    }
+  },
+  "unique_constraints": {
+    "uq_participation_event_person": {
+      "table": "participation",
+      "index_present": true,
+      "predicate": "deleted_at IS NULL",
+      "rows_copied": 0,
+      "blocked": true,
+      "detail": "duplicate key value violates unique constraint \"uq_participation_event_person\""
+    },
+    "uq_checkin_active_participation": {
+      "table": "checkin",
+      "index_present": true,
+      "predicate": "revoked_at IS NULL AND deleted_at IS NULL",
+      "rows_copied": 0,
+      "blocked": true,
+      "detail": "duplicate key value violates unique constraint \"uq_checkin_active_participation\""
+    },
+    "uq_score_active": {
+      "table": "score",
+      "index_present": true,
+      "predicate": "is_valid AND deleted_at IS NULL",
+      "rows_copied": 0,
+      "blocked": true,
+      "detail": "duplicate key value violates unique constraint \"uq_score_active\""
+    },
+    "uq_session_event_code": {
+      "table": "session",
+      "index_present": true,
+      "predicate": "deleted_at IS NULL",
+      "rows_copied": 0,
+      "blocked": true,
+      "detail": "duplicate key value violates unique constraint \"uq_session_event_code\""
+    },
+    "uq_event_code": {
+      "table": "event",
+      "index_present": true,
+      "predicate": "deleted_at IS NULL",
+      "rows_copied": 0,
+      "blocked": true,
+      "detail": "duplicate key value violates unique constraint \"uq_event_code\""
+    }
+  },
+  "checks": {
+    "metric_counts_equal": true,
+    "all_table_counts_equal": true,
+    "schema_equal": true,
+    "content_digests_equal": true,
+    "unique_constraints_enforced": true
+  },
+  "backup": {
+    "mode": "postgres",
+    "file": "C:\\Users\\36315\\Documents\\deepseek-harness\\default-workspace\\_pg\\tmp45720\\run-20261210T033843343026\\evt10-20261210T033843Z.dump",
+    "bytes": 107122,
+    "sha256": "be9006e0f0eab477570079c2e7fb4f9c5e91e07015bbeaaa52aa4c8d711d4079",
+    "created_at": "2026-12-10T03:38:43+00:00",
+    "counts_before": {
+      "roster": 500,
+      "task": 12,
+      "benefit": 4
+    },
+    "pg_dump_version": "pg_dump (PostgreSQL) 16.9",
+    "cmd": "C:\\Users\\36315\\Documents\\deepseek-harness\\default-workspace\\_pg\\ext\\pgsql\\bin\\pg_dump.exe --format=custom --no-owner --no-privileges --file C:\\Users\\36315\\Documents\\deepseek-harness\\default-workspace\\_pg\\tmp45720\\run-20261210T033843343026\\evt10-20261210T033843Z.dump -h 127.0.0.1 -p 45720 -U postgres -d evt10",
+    "kept_at": "C:\\Users\\36315\\Documents\\deepseek-harness\\default-workspace\\deliveries\\clawhunt-4572\\evidence\\evt10-20261210T033843Z.dump"
+  },
+  "restore": {
+    "mode": "postgres",
+    "restored_to": "postgresql+psycopg://postgres@127.0.0.1:45720/evt10_restore",
+    "at": "2026-12-10T03:38:44+00:00",
+    "pg_restore_version": "pg_restore (PostgreSQL) 16.9",
+    "cmd": "C:\\Users\\36315\\Documents\\deepseek-harness\\default-workspace\\_pg\\ext\\pgsql\\bin\\pg_restore.exe --clean --if-exists --no-owner --no-privileges -h 127.0.0.1 -p 45720 -U postgres -d evt10_restore C:\\Users\\36315\\Documents\\deepseek-harness\\default-workspace\\_pg\\tmp45720\\run-20261210T033843343026\\evt10-20261210T033843Z.dump"
+  },
+  "report_dir": "C:\\Users\\36315\\Documents\\deepseek-harness\\default-workspace\\deliveries\\clawhunt-4572\\evidence"
+}

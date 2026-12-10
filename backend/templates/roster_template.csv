@@ -1,0 +1,4 @@
+来源记录号,姓名,手机,邮箱,所在机构,身份,报名状态,来源渠道
+SEED-R-0001,演示一,13900000001,demo1@example.test,澄海创意社,参与者,已确认,feishu
+SEED-R-0002,演示二,13900000002,demo2@example.test,青梧科技,"志愿者,评委",待确认,feishu
+SEED-R-0003,演示三,,demo3@example.test,北屿设计,嘉宾,已确认,manual
