@@ -1,12 +1,133 @@
-# pytest 实跑记录（2026-12-12，返工后）
+# pytest 实跑记录（2026-12-12，返工后；原始输出）
 
-## 连真 PostgreSQL 16.9（49 passed, 1 skipped）
-环境：EVT10_PG_BIN=...\_pg\ext\pgsql\bin；EVT10_TEST_PG_URL=...:55320/evt10_test；EVT10_TEST_PG_RESTORE_URL=...:55320/evt10_restore
-命令：python -m pytest --basetemp=./.pytest-tmp-p3 -q
+## 一、连真 PostgreSQL 16.9
+环境变量：
+  EVT10_PG_BIN=C:\\Users\\36315\\Documents\\deepseek-harness\\default-workspace\\_pg\\ext\\pgsql\\bin
+  EVT10_TEST_PG_URL=postgresql+psycopg://postgres@127.0.0.1:55320/evt10_test
+  EVT10_TEST_PG_RESTORE_URL=postgresql+psycopg://postgres@127.0.0.1:55320/evt10_restore
+命令：python -m pytest --basetemp=./.pytest-tmp-e -v
 
-================= 49 passed, 1 skipped, 2 warnings in 54.57s ==================
+tests/test_import_authz.py::test_confirm_import_403_with_wrong_role PASSED [  6%]
+tests/test_import_authz.py::test_retry_import_403_with_wrong_role PASSED [  8%]
+tests/test_import_authz.py::test_retry_cooperation_batch_checks_batch_kind PASSED [ 10%]
+tests/test_import_authz.py::test_get_batch_requires_import_role PASSED   [ 12%]
+tests/test_import_authz.py::test_confirm_import_200_with_roster_role PASSED [ 14%]
+tests/test_import_authz.py::test_preview_import_403_with_wrong_role PASSED [ 16%]
+tests/test_import_authz.py::test_retry_import_403_without_roles PASSED   [ 18%]
+tests/test_import_authz.py::test_admin_routes_not_exposed PASSED         [ 20%]
+tests/test_import_authz.py::test_cooperation_import_requires_biz_editor PASSED [ 22%]
+tests/test_import_authz.py::test_preview_import_200_with_roster_role PASSED [ 24%]
+tests/test_import_authz.py::test_confirm_import_403_without_roles PASSED [ 26%]
+tests/test_import_pipeline.py::test_update_by_record_no_keeps_source_fields PASSED [ 28%]
+tests/test_import_pipeline.py::test_same_file_twice_second_import_has_zero_new PASSED [ 30%]
+tests/test_import_pipeline.py::test_same_name_without_record_no_is_flagged_not_merged PASSED [ 32%]
+tests/test_import_pipeline.py::test_retry_without_correction_keeps_row_failed PASSED [ 34%]
+tests/test_import_pipeline.py::test_xlsx_and_csv_produce_same_preview PASSED [ 36%]
+tests/test_import_pipeline.py::test_preview_rejects_unparseable_file PASSED [ 38%]
+tests/test_import_pipeline.py::test_preview_classifies_new_rows PASSED   [ 40%]
+tests/test_import_pipeline.py::test_cooperation_import_creates_and_then_updates PASSED [ 42%]
+tests/test_import_pipeline.py::test_error_rows_reported_and_retried_individually PASSED [ 44%]
+tests/test_import_pipeline.py::test_shipped_templates_parse_and_validate PASSED [ 46%]
+tests/test_import_pipeline.py::test_in_file_duplicate_record_no_is_flagged PASSED [ 48%]
+tests/test_import_pipeline.py::test_cooperation_invalid_stage_is_row_error PASSED [ 50%]
+tests/test_backup_seed.py::test_seed_is_repeatable_and_idempotent PASSED [ 52%]
+tests/test_backup_seed.py::test_seed_creates_four_events_and_500_roster_rows PASSED [ 54%]
+tests/test_backup_seed.py::test_counts_scope_by_event PASSED             [ 56%]
+tests/test_backup_seed.py::test_reconcile_report_detects_mismatch PASSED [ 58%]
+tests/test_backup_seed.py::test_backup_restore_drill_reconciles_counts SKIPPED [ 60%]
+tests/test_migration_and_dictionary.py::test_schema_after_migration_matches_dictionary_and_er PASSED [ 62%]
+tests/test_migration_and_dictionary.py::test_unique_indexes_are_partial_in_metadata PASSED [ 64%]
+tests/test_migration_and_dictionary.py::test_dictionary_matches_models PASSED [ 66%]
+tests/test_migration_and_dictionary.py::test_migration_runs_on_empty_database PASSED [ 68%]
+tests/test_export_roster.py::test_export_denied_writes_no_rows PASSED    [ 70%]
+tests/test_export_roster.py::test_export_filters_by_status_and_role PASSED [ 72%]
+tests/test_export_roster.py::test_export_denied_without_permission_and_audited PASSED [ 74%]
+tests/test_export_roster.py::test_export_masks_contacts_without_field_grant PASSED [ 76%]
+tests/test_export_roster.py::test_export_full_contacts_when_authorized PASSED [ 78%]
+tests/test_models_constraints.py::test_shift_and_benefit_checks PASSED   [ 80%]
+tests/test_models_constraints.py::test_participation_soft_deleted_can_be_recreated PASSED [ 82%]
+tests/test_models_constraints.py::test_event_dates_required_unless_tbd PASSED [ 84%]
+tests/test_models_constraints.py::test_soft_deleted_unique_keys_reusable PASSED [ 86%]
+tests/test_models_constraints.py::test_participation_unique_per_event_person PASSED [ 88%]
+tests/test_models_constraints.py::test_score_only_one_valid_per_judge_round_project PASSED [ 90%]
+tests/test_models_constraints.py::test_session_cross_day_area_move_keeps_code PASSED [ 92%]
+tests/test_models_constraints.py::test_checkin_only_one_active_per_participation PASSED [ 94%]
+tests/test_models_constraints.py::test_event_code_unique_partial PASSED  [ 96%]
+tests/test_pg_live.py::test_pg_migration_on_empty_database_and_docs_match PASSED [ 98%]
+tests/test_pg_live.py::test_pg_backup_restore_drill_reconciles PASSED    [100%]
 
-## SQLite 通道（48 passed, 2 skipped）
-命令：python -m pytest --basetemp=./.pytest-tmp-s
+============================== warnings summary ===============================
+..\..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
 
-================= 48 passed, 2 skipped, 2 warnings in 20.06s ==================
+..\..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\testclient.py:53
+  C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 49 passed, 1 skipped, 2 warnings in 54.94s ==================
+
+## 二、SQLite 通道（不设 PG 变量）
+命令：python -m pytest --basetemp=./.pytest-tmp-e3 -v
+
+tests/test_migration_and_dictionary.py::test_dictionary_matches_models PASSED [  6%]
+tests/test_migration_and_dictionary.py::test_migration_runs_on_empty_database PASSED [  8%]
+tests/test_export_roster.py::test_export_masks_contacts_without_field_grant PASSED [ 10%]
+tests/test_export_roster.py::test_export_full_contacts_when_authorized PASSED [ 12%]
+tests/test_export_roster.py::test_export_denied_without_permission_and_audited PASSED [ 14%]
+tests/test_export_roster.py::test_export_filters_by_status_and_role PASSED [ 16%]
+tests/test_export_roster.py::test_export_denied_writes_no_rows PASSED    [ 18%]
+tests/test_pg_live.py::test_pg_backup_restore_drill_reconciles SKIPPED   [ 20%]
+tests/test_pg_live.py::test_pg_migration_on_empty_database_and_docs_match SKIPPED [ 22%]
+tests/test_import_pipeline.py::test_xlsx_and_csv_produce_same_preview PASSED [ 24%]
+tests/test_import_pipeline.py::test_preview_classifies_new_rows PASSED   [ 26%]
+tests/test_import_pipeline.py::test_update_by_record_no_keeps_source_fields PASSED [ 28%]
+tests/test_import_pipeline.py::test_cooperation_import_creates_and_then_updates PASSED [ 30%]
+tests/test_import_pipeline.py::test_retry_without_correction_keeps_row_failed PASSED [ 32%]
+tests/test_import_pipeline.py::test_preview_rejects_unparseable_file PASSED [ 34%]
+tests/test_import_pipeline.py::test_error_rows_reported_and_retried_individually PASSED [ 36%]
+tests/test_import_pipeline.py::test_shipped_templates_parse_and_validate PASSED [ 38%]
+tests/test_import_pipeline.py::test_same_name_without_record_no_is_flagged_not_merged PASSED [ 40%]
+tests/test_import_pipeline.py::test_same_file_twice_second_import_has_zero_new PASSED [ 42%]
+tests/test_import_pipeline.py::test_cooperation_invalid_stage_is_row_error PASSED [ 44%]
+tests/test_import_pipeline.py::test_in_file_duplicate_record_no_is_flagged PASSED [ 46%]
+tests/test_models_constraints.py::test_checkin_only_one_active_per_participation PASSED [ 48%]
+tests/test_models_constraints.py::test_soft_deleted_unique_keys_reusable PASSED [ 50%]
+tests/test_models_constraints.py::test_score_only_one_valid_per_judge_round_project PASSED [ 52%]
+tests/test_models_constraints.py::test_participation_unique_per_event_person PASSED [ 54%]
+tests/test_models_constraints.py::test_session_cross_day_area_move_keeps_code PASSED [ 56%]
+tests/test_models_constraints.py::test_shift_and_benefit_checks PASSED   [ 58%]
+tests/test_models_constraints.py::test_event_code_unique_partial PASSED  [ 60%]
+tests/test_models_constraints.py::test_participation_soft_deleted_can_be_recreated PASSED [ 62%]
+tests/test_models_constraints.py::test_event_dates_required_unless_tbd PASSED [ 64%]
+tests/test_backup_seed.py::test_backup_restore_drill_reconciles_counts PASSED [ 66%]
+tests/test_backup_seed.py::test_seed_is_repeatable_and_idempotent PASSED [ 68%]
+tests/test_backup_seed.py::test_seed_creates_four_events_and_500_roster_rows PASSED [ 70%]
+tests/test_backup_seed.py::test_counts_scope_by_event PASSED             [ 72%]
+tests/test_backup_seed.py::test_reconcile_report_detects_mismatch PASSED [ 74%]
+tests/test_import_authz.py::test_retry_import_403_without_roles PASSED   [ 76%]
+tests/test_import_authz.py::test_retry_import_403_with_wrong_role PASSED [ 78%]
+tests/test_import_authz.py::test_preview_import_403_with_wrong_role PASSED [ 80%]
+tests/test_import_authz.py::test_retry_import_200_with_roster_role PASSED [ 82%]
+tests/test_import_authz.py::test_confirm_import_200_with_roster_role PASSED [ 84%]
+tests/test_import_authz.py::test_retry_cooperation_batch_checks_batch_kind PASSED [ 86%]
+tests/test_import_authz.py::test_preview_import_403_without_roles PASSED [ 88%]
+tests/test_import_authz.py::test_cooperation_import_requires_biz_editor PASSED [ 90%]
+tests/test_import_authz.py::test_confirm_import_403_without_roles PASSED [ 92%]
+tests/test_import_authz.py::test_confirm_import_403_with_wrong_role PASSED [ 94%]
+tests/test_import_authz.py::test_preview_import_200_with_roster_role PASSED [ 96%]
+tests/test_import_authz.py::test_admin_routes_not_exposed PASSED         [ 98%]
+tests/test_import_authz.py::test_get_batch_requires_import_role PASSED   [100%]
+
+============================== warnings summary ===============================
+..\..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+..\..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\testclient.py:53
+  C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 48 passed, 2 skipped, 2 warnings in 19.96s ==================
