@@ -146,9 +146,11 @@ def seed(session: Session, roster_total: int = ROSTER_TOTAL) -> dict:
             surname = SURNAMES[i % len(SURNAMES)]
             given = GIVEN[(i * 7) % len(GIVEN)]
             names.append(surname + given)
-        # 同名人员：第 480、481 两位与其他行同名不同号（演示"同名不自动合并"）
-        names[480] = names[5]
-        names[481] = names[5]
+        # 同名人员：取最后两位改成与第 6 位同名不同号（演示"同名不自动合并"）
+        # 用 len 兜底：--roster 小于 3 时不会越界（原实现写死 480/481，小样本会 IndexError）
+        if len(names) >= 3:
+            names[-2] = names[5 % len(names)]
+            names[-1] = names[5 % len(names)]
         for i, name in enumerate(names, start=1):
             record_no = f"SEED-R-{i:04d}"
             person = session.scalar(

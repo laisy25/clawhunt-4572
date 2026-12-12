@@ -1,76 +1,12 @@
-EVT-10 · 自动化测试实跑输出（连真 PostgreSQL 16.9）
-================================================================
-命令（在 backend 下；本轮复跑实例端口 55320，避免与既有实例冲突）：
-  set EVT10_TEST_PG_URL=postgresql+psycopg://postgres@127.0.0.1:55320/evt10_test
-  set EVT10_TEST_PG_RESTORE_URL=postgresql+psycopg://postgres@127.0.0.1:55320/evt10_test_restore
-  set EVT10_PG_BIN=<PostgreSQL 16.9 bin 目录>
-  python -m pytest --basetemp=./.pytest-tmp
-说明：测试库由 Alembic 迁到 head 后逐用例 TRUNCATE，整套断言直接打在 PostgreSQL 16.9 上；
-      test_pg_live.py 的两条真库用例（空库迁移、pg_dump/pg_restore 恢复对账）不跳过。
-      1 skipped 是只验证 SQLite 通道的那条恢复演练用例（PG 模式下由 test_pg_live.py 覆盖）。
-      --basetemp 指向工作区内目录，因为本机 pg_dump 只能写工作区（受限环境特例）；
-      不加这个参数时 pg_dump 报 "could not open output file ...\Temp\pytest-of-... Permission denied"，
-      是环境限制、不是代码问题（README「验证」一节同样写明）。
-      tests/test_import_authz.py 共 13 条：导入三个端点（preview / confirm / retry）的角色控制
-      （无角色/错误角色 403、正确角色 200）、两类导入角色互不通用、重试按批次 kind 判角色、
-      GET /api/imports/{batch_id} 同样按批次 kind 判角色，以及 /api/admin/* 已从服务移除。
+# pytest 实跑记录（2026-12-12，返工后）
 
-============================= test session starts =============================
-platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0
-Using --randomly-seed=3282693220
-rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-4572\backend
-plugins: anyio-4.15.1, hypothesis-6.170.28, locust-2.48.0, asyncio-1.5.0, cov-7.1.0, randomly-5.1.0, rerunfailures-16.7, xdist-3.8.0
-asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collected 50 items
+## 连真 PostgreSQL 16.9（49 passed, 1 skipped）
+环境：EVT10_PG_BIN=...\_pg\ext\pgsql\bin；EVT10_TEST_PG_URL=...:55320/evt10_test；EVT10_TEST_PG_RESTORE_URL=...:55320/evt10_restore
+命令：python -m pytest --basetemp=./.pytest-tmp-p3 -q
 
-tests\test_backup_seed.py s....                                          [ 10%]
-tests\test_pg_live.py ..                                                 [ 14%]
-tests\test_export_roster.py .....                                        [ 24%]
-tests\test_import_authz.py .............                                 [ 50%]
-tests\test_migration_and_dictionary.py ....                              [ 58%]
-tests\test_import_pipeline.py ............                               [ 82%]
-tests\test_models_constraints.py .........                               [100%]
+================= 49 passed, 1 skipped, 2 warnings in 54.57s ==================
 
-============================== warnings summary ===============================
-..\..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1
-  C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
-    from starlette.testclient import TestClient as TestClient  # noqa
+## SQLite 通道（48 passed, 2 skipped）
+命令：python -m pytest --basetemp=./.pytest-tmp-s
 
-..\..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\testclient.py:53
-  C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
-    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================= 49 passed, 1 skipped, 2 warnings in 47.11s ==================
-
-================================================================
-附：同一套用例的 SQLite 本地通道（不设上面三个变量，跳过 2 条真库用例）
-================================================================
-
-============================= test session starts =============================
-platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0
-Using --randomly-seed=1995139703
-rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-4572\backend
-plugins: anyio-4.15.1, hypothesis-6.170.28, locust-2.48.0, asyncio-1.5.0, cov-7.1.0, randomly-5.1.0, rerunfailures-16.7, xdist-3.8.0
-asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collected 50 items
-
-tests\test_pg_live.py ss                                                 [  4%]
-tests\test_import_authz.py .............                                 [ 30%]
-tests\test_export_roster.py .....                                        [ 40%]
-tests\test_import_pipeline.py ............                               [ 64%]
-tests\test_migration_and_dictionary.py ....                              [ 72%]
-tests\test_models_constraints.py .........                               [ 90%]
-tests\test_backup_seed.py .....                                          [100%]
-
-============================== warnings summary ===============================
-..\..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1
-  C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
-    from starlette.testclient import TestClient as TestClient  # noqa
-
-..\..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\testclient.py:53
-  C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
-    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================= 48 passed, 2 skipped, 2 warnings in 18.68s ==================
+================= 48 passed, 2 skipped, 2 warnings in 20.06s ==================
