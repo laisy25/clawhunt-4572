@@ -25,7 +25,7 @@ backend/
   scripts/               seed_drills.py（演练数据）、restore_drill.py（备份恢复演练）、
                          pg_inventory.py（实例/迁移版本/逐表行数清单）、
                          capture_screenshots.py（Playwright 实拍导入页面）
-  tests/                 49 个自动化用例（含真 PostgreSQL 用例 test_pg_live.py、导入角色控制 test_import_authz.py）
+  tests/                 50 个自动化用例（含真 PostgreSQL 用例 test_pg_live.py、导入角色控制 test_import_authz.py）
 frontend/                桌面端导入页面（上传、预览、回执、重试、导出），dist/ 已构建
 docs/                    数据字典、ER 图
 evidence/                测试输出、迁移与备份恢复实跑记录、页面截图
@@ -96,11 +96,11 @@ python scripts/capture_screenshots.py --base-url http://127.0.0.1:8000 --event-i
 
 ```bash
 cd backend
-python -m pytest                                                       # 47 passed, 2 skipped（49 个用例，PG 专用的 2 条自动跳过）
+python -m pytest                                                       # 48 passed, 2 skipped（50 个用例，PG 专用的 2 条自动跳过）
 python -m app.gen_docs                                                 # 重新生成数据字典与 ER 图
 ```
 
-导入角色控制的新增用例（`tests/test_import_authz.py`，12 条，SQLite 与真 PG 上同一套断言）：
+导入角色控制的新增用例（`tests/test_import_authz.py`，13 条，SQLite 与真 PG 上同一套断言）：
 
 | 用例 | 覆盖 |
 | --- | --- |
@@ -115,6 +115,7 @@ python -m app.gen_docs                                                 # 重新�
 | `::test_retry_import_200_with_roster_role` | `retry` 给 `ops_editor` → 200，`success == 1` |
 | `::test_cooperation_import_requires_biz_editor` | 合作记录导入：`ops_editor` → 403（且不建批次）、`biz_editor` → 200 |
 | `::test_retry_cooperation_batch_checks_batch_kind` | 重试按**批次 kind** 判角色：合作批次用 `ops_editor` → 403、`biz_editor` → 200 |
+| `::test_get_batch_requires_import_role` | `GET /api/imports/{id}` 与导入同一套角色：无角色 / 跨种类 → 403（响应不含 `rows`/`payload`），对应角色 → 200 |
 | `::test_admin_routes_not_exposed` | `/api/admin/seed`、`/api/admin/restore-drill` 已不在路由表里（404/405） |
 
 连真 PostgreSQL（推荐，也是交付时用的那次）。下面按 Windows `cmd` 写，bash 用 `export`、PowerShell 用
@@ -143,7 +144,7 @@ python -m scripts.restore_drill --report-dir ../evidence
 # 4) 整套用例连真库跑一遍（PG 专用用例在 test_pg_live.py，不设下面这些变量则自动跳过）
 set EVT10_TEST_PG_URL=postgresql+psycopg://postgres@127.0.0.1:45720/evt10_test
 set EVT10_TEST_PG_RESTORE_URL=postgresql+psycopg://postgres@127.0.0.1:45720/evt10_test_restore
-python -m pytest --basetemp=./.pytest-tmp     # 48 passed, 1 skipped（49 个用例）
+python -m pytest --basetemp=./.pytest-tmp     # 49 passed, 1 skipped（50 个用例）
 ```
 
 `scripts/restore_drill.py` 的 `--workdir` 可指定备份文件的临时落点。某些受限环境（进程只能写工作区）
@@ -160,12 +161,12 @@ python -m pytest --basetemp=./.pytest-tmp     # 48 passed, 1 skipped（49 个用
 | POST | `/api/events/{event_id}/imports/{roster\|cooperation}/preview?filename=` | 上传并预览，返回新增/更新/疑似重复/错误分类 |
 | POST | `/api/imports/{batch_id}/confirm` | 确认导入，逐行回执（成功/失败+原因） |
 | POST | `/api/imports/{batch_id}/retry` | 只提交修正后的行重试，不重传整份文件 |
-| GET | `/api/imports/{batch_id}` | 批次与逐行状态 |
+| GET | `/api/imports/{batch_id}` | 批次与逐行状态（按批次 kind 判导入角色，无权限 403） |
 | GET | `/api/events/{event_id}/exports/roster?fmt=csv\|xlsx&status=&role=` | 名单导出（鉴权+脱敏+留痕） |
 
 身份用请求头 `X-Actor` / `X-Roles` 传入；权限判定走 `app/exporter.py` 的 `AuthzStub`，即 EVT-09 鉴权组件的桩。
-**不带 `X-Roles` 的请求按「无任何角色」处理**：导出一律 403；导入的预览 / 确认 / 重试也一律 403，
-且**不建批次、不写任何表**。
+**不带 `X-Roles` 的请求按「无任何角色」处理**：导出一律 403；导入的预览 / 确认 / 重试以及批次读取也一律 403，
+且**不建批次、不写任何表、不返回行数据**。
 
 导入的角色按 `kind` 分开（角色名沿用桩里 `ops_editor` 的命名风格）：
 
@@ -214,3 +215,9 @@ SQLite 通道只用于本地调试，对账逻辑与 PostgreSQL 通道共用同�
 - 本单只写本单表，EVT-05/EVT-02 的接口行为不在范围内。
 - 断网补录表不走本导入管线（属 EVT-05）。
 - 前端交付源码、构建配置与 `dist` 产物，未附 `node_modules`。
+- **导入预览不脱敏**：`preview` 返回的逐行 `payload` 是姓名/手机/邮箱原文，只给对该 `kind`
+  有导入权限的角色看（无权限 403）；字段级脱敏属 EVT-09/EVT-05 的授权范围，本单不做。
+- **被拒的导入请求不写审计**：403 的预览 / 确认 / 重试 / 批次读取不留审计记录（避免被误读成导入已发生）；
+  审计日志目前只覆盖导出（含被拒导出）。
+- **CORS 全开 + 角色由客户端自称**：`allow_origins=["*"]`，`X-Actor` / `X-Roles` 由调用方自己填，
+  任何人改了请求头就能自称角色。这是 EVT-09 真实鉴权组件接入前的桩，不能当生产鉴权用。

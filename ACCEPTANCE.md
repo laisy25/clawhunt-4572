@@ -5,7 +5,7 @@
 
 - 数据库：PostgreSQL **16.9**（Windows x64，`initdb --encoding=UTF8 --locale-provider=icu --icu-locale=zh-CN`，端口 45720）
 - 迁移：空库 `alembic upgrade head` → 26 张表（25 张业务表 + `alembic_version`），版本 `bd3f59bed6e5`
-- 用例：`cd backend && python -m pytest`，PG 模式汇总行 **48 passed, 1 skipped**（49 个用例；被跳过的是只验证 SQLite 通道的那条，真库演练由 `test_pg_live.py` 覆盖）
+- 用例：`cd backend && python -m pytest`，PG 模式汇总行 **49 passed, 1 skipped**（50 个用例；被跳过的是只验证 SQLite 通道的那条，真库演练由 `test_pg_live.py` 覆盖）
   输出原文：[evidence/tests.txt](evidence/tests.txt)
 - 备份恢复：[evidence/pg-restore-drill.txt](evidence/pg-restore-drill.txt)、
   [evidence/restore-drill-20261210T033845Z.json](evidence/restore-drill-20261210T033845Z.json)
@@ -29,7 +29,7 @@
 | 3 | 错误行逐行给原因，其余行正常导入；单独修正后重试成功，不重传整份文件 | 通过 | `test_import_pipeline.py::test_error_rows_reported_and_retried_individually`、`::test_retry_without_correction_keeps_row_failed` | 用例断言 |
 | 4 | 有来源记录号的行再次导入是更新而非新增；来源记录号与渠道保留 | 通过 | `test_import_pipeline.py::test_update_by_record_no_keeps_source_fields` | 用例断言 |
 | 5 | 导出前查权限；写导出记录与审计日志；无授权时输出脱敏值 | 通过 | `test_export_roster.py`（5 条） | 用例断言 |
-| 5+ | 导入接口的角色控制：名单限运营编辑、合作记录限商务编辑（订单「依赖与先后」） | 通过 | `test_import_authz.py`（12 条） | 用例断言（真 PG + SQLite） |
+| 5+ | 导入接口的角色控制：名单限运营编辑、合作记录限商务编辑（订单「依赖与先后」） | 通过 | `test_import_authz.py`（13 条） | 用例断言（真 PG + SQLite） |
 | 6 | 直接写库验证三条唯一性约束 | 通过 | `test_models_constraints.py::test_participation_unique_per_event_person`、`::test_checkin_only_one_active_per_participation`、`::test_score_only_one_valid_per_judge_round_project` | 用例断言（真 PG） |
 | 7 | 环节跨日移场更新同一条记录，编号不变 | 通过 | `test_models_constraints.py::test_session_cross_day_area_move_keeps_code` | 用例断言 |
 | 8 | 空库一次跑通迁移；数据字典、ER 图与实际表结构一致 | 通过 | `test_migration_and_dictionary.py`（4 条）、`test_pg_live.py::test_pg_migration_on_empty_database_and_docs_match` | `evidence/pg-migration.txt` |
@@ -96,9 +96,9 @@
 #### 5+ 导入接口的角色控制（名单限运营编辑、合作记录限商务编辑）
 
 订单「依赖与先后」要求「名单导入限运营编辑、合作记录导入限商务编辑（角色判断接 EVT-09）」，
-并允许先用桩。这一轮用同一个 `AuthzStub` 把两个角色判断做出来并接到三个导入接口上：
+并允许先用桩。这一轮用同一个 `AuthzStub` 把两个角色判断做出来，接到三个导入接口与批次读取上：
 
-- 用例：`tests/test_import_authz.py`（12 条，`TestClient` 打真实路由，`get_db` 覆盖成测试库会话，
+- 用例：`tests/test_import_authz.py`（13 条，`TestClient` 打真实路由，`get_db` 覆盖成测试库会话，
   SQLite 与真 PostgreSQL 同一套断言）
   - **preview**：`test_preview_import_403_without_roles`（无 `X-Roles` → 403，`import_batch` 0 行）、
     `test_preview_import_403_with_wrong_role`（`viewer` / 跨种类角色 → 403）、
@@ -113,6 +113,8 @@
     （重试按**批次的 `import_batch.kind`** 判权限，合作批次用 `ops_editor` → 403、`biz_editor` → 200）。
   - 管理路由：`test_admin_routes_not_exposed`（`/api/admin/seed`、`/api/admin/restore-drill` 已不在路由表，
     请求落到静态挂载返回 404/405）。
+  - 批次读取：`test_get_batch_requires_import_role`（`GET /api/imports/{batch_id}` 用同一套桩按批次 `kind`
+    判角色：无角色 / 跨种类 → 403 且响应不含 `rows`/`payload`，对应角色 → 200）。
 - 实现：`AuthzStub.can_import_roster(roles)` / `can_import_cooperation(roles)`（角色名 `ops_editor` /
   `biz_editor`，与桩里既有的 `ops_editor` 命名风格一致），接口层统一走 `can_import(kind, roles)` 分派；
   `app/main.py` 的 `_require_import_role()` 在**建批次 / 落库之前**判权限，403 时直接返回、不写任何表。
@@ -253,6 +255,6 @@ python -m pytest --basetemp=./.pytest-tmp     # 受限环境下 pg_dump 只能�
 本轮实跑汇总行（原样见 [evidence/tests.txt](evidence/tests.txt)）：
 
 ```
-连真 PostgreSQL 16.9： 48 passed, 1 skipped in 50.23s   （49 个用例）
-SQLite 本地通道：      47 passed, 2 skipped in 17.54s
+连真 PostgreSQL 16.9： 49 passed, 1 skipped in 47.11s   （50 个用例）
+SQLite 本地通道：      48 passed, 2 skipped in 18.68s
 ```

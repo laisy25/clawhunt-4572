@@ -188,6 +188,30 @@ def test_retry_cooperation_batch_checks_batch_kind(client, session, event):
     assert ok.json()["result"]["success"] == 1
 
 
+# ---------------------------------------------------------------- 读取批次也按 kind 判权限
+def test_get_batch_requires_import_role(client, session, event):
+    """GET 批次同样只给「对这批 kind 有导入权限」的角色：无角色/跨种类 403 且不返回行数据。"""
+    batch = _batch(session, event)
+    denied = client.get(f"/api/imports/{batch.id}", headers=hdrs(None))
+    assert denied.status_code == 403, denied.text
+    assert "rows" not in denied.text and "payload" not in denied.text
+
+    cross = client.get(f"/api/imports/{batch.id}", headers=hdrs("biz_editor"))
+    assert cross.status_code == 403, cross.text  # 名单批次，商务编辑不能读
+
+    ok = client.get(f"/api/imports/{batch.id}", headers=hdrs("ops_editor"))
+    assert ok.status_code == 200, ok.text
+    body = ok.json()
+    assert body["batch_id"] == str(batch.id) and body["kind"] == "roster"
+    assert body["rows"] and all("payload" not in row for row in body["rows"])
+
+    coop_batch = _batch(session, event, kind=importer.COOPERATION)
+    assert client.get(f"/api/imports/{coop_batch.id}",
+                      headers=hdrs("ops_editor")).status_code == 403
+    assert client.get(f"/api/imports/{coop_batch.id}",
+                      headers=hdrs("biz_editor")).status_code == 200
+
+
 # ---------------------------------------------------------------- 管理类接口不再随服务暴露
 def test_admin_routes_not_exposed(client, session, event):
     """演练数据与恢复演练只留命令行入口（scripts/seed_drills.py、scripts/restore_drill.py）。"""

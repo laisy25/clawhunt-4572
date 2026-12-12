@@ -141,10 +141,13 @@ def retry_import(batch_id: uuid.UUID, body: RetryBody, request: Request,
 
 
 @app.get("/api/imports/{batch_id}")
-def get_batch(batch_id: uuid.UUID, db: Session = Depends(get_db)) -> dict:
+def get_batch(batch_id: uuid.UUID, request: Request, db: Session = Depends(get_db)) -> dict:
+    _actor, roles = actor_of(request)
     batch = db.get(ImportBatch, batch_id)
     if batch is None:
         raise HTTPException(404, "批次不存在")
+    # 读批次沿用同一套角色判断（按批次 kind）：无权限 403，且响应里不带任何行数据。
+    _require_import_role(batch.kind, roles)
     rows = list(db.scalars(select(ImportRow).where(ImportRow.batch_id == batch.id)
                            .order_by(ImportRow.line_no)))
     return {
