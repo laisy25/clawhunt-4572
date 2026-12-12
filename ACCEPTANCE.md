@@ -5,14 +5,16 @@
 
 - 数据库：PostgreSQL **16.9**（Windows x64，`initdb --encoding=UTF8 --locale-provider=icu --icu-locale=zh-CN`，端口 45720）
 - 迁移：空库 `alembic upgrade head` → 26 张表（25 张业务表 + `alembic_version`），版本 `bd3f59bed6e5`
-- 用例：`cd backend && python -m pytest`，PG 模式汇总行 **36 passed, 1 skipped**（37 个用例；被跳过的是只验证 SQLite 通道的那条，真库演练由 `test_pg_live.py` 覆盖）
+- 用例：`cd backend && python -m pytest`，PG 模式汇总行 **48 passed, 1 skipped**（49 个用例；被跳过的是只验证 SQLite 通道的那条，真库演练由 `test_pg_live.py` 覆盖）
   输出原文：[evidence/tests.txt](evidence/tests.txt)
 - 备份恢复：[evidence/pg-restore-drill.txt](evidence/pg-restore-drill.txt)、
   [evidence/restore-drill-20261210T033845Z.json](evidence/restore-drill-20261210T033845Z.json)
 - 迁移与演练数据：[evidence/pg-migration.txt](evidence/pg-migration.txt)
 - 界面截图（交付方式要求的关键页面截图）：[evidence/screenshots/](evidence/screenshots/)（5 张，Playwright headless Chromium 打真实后端）
 - 独立复核重跑：[evidence/review-rerun.txt](evidence/review-rerun.txt)（另起新实例与新库，从空库重走全链路，
-  与上面各记录逐项对照；含接口层 HTTP 冒烟与 5 张截图的目视核对）
+  与上面各记录逐项对照；含接口层 HTTP 冒烟与 5 张截图的目视核对）。
+  **注：该文件是上一轮（37 个用例、导出鉴权在接口层复验）的复核记录，保留原样**；
+  本轮按退回意见补的导入角色控制与管理路由调整，用例与结论见下面第 5 条与「其余交付物的验证」。
 
 命令约定（PG 模式）：单条用例用
 `python -m pytest tests/<文件>::<用例名> -v`，此处不逐条重复；环境变量为
@@ -27,6 +29,7 @@
 | 3 | 错误行逐行给原因，其余行正常导入；单独修正后重试成功，不重传整份文件 | 通过 | `test_import_pipeline.py::test_error_rows_reported_and_retried_individually`、`::test_retry_without_correction_keeps_row_failed` | 用例断言 |
 | 4 | 有来源记录号的行再次导入是更新而非新增；来源记录号与渠道保留 | 通过 | `test_import_pipeline.py::test_update_by_record_no_keeps_source_fields` | 用例断言 |
 | 5 | 导出前查权限；写导出记录与审计日志；无授权时输出脱敏值 | 通过 | `test_export_roster.py`（5 条） | 用例断言 |
+| 5+ | 导入接口的角色控制：名单限运营编辑、合作记录限商务编辑（订单「依赖与先后」） | 通过 | `test_import_authz.py`（12 条） | 用例断言（真 PG + SQLite） |
 | 6 | 直接写库验证三条唯一性约束 | 通过 | `test_models_constraints.py::test_participation_unique_per_event_person`、`::test_checkin_only_one_active_per_participation`、`::test_score_only_one_valid_per_judge_round_project` | 用例断言（真 PG） |
 | 7 | 环节跨日移场更新同一条记录，编号不变 | 通过 | `test_models_constraints.py::test_session_cross_day_area_move_keeps_code` | 用例断言 |
 | 8 | 空库一次跑通迁移；数据字典、ER 图与实际表结构一致 | 通过 | `test_migration_and_dictionary.py`（4 条）、`test_pg_live.py::test_pg_migration_on_empty_database_and_docs_match` | `evidence/pg-migration.txt` |
@@ -89,6 +92,32 @@
   接口层同样被验证（[evidence/review-rerun.txt](evidence/review-rerun.txt) 段 [12]）：不带 `X-Roles` 或只给
   `viewer` 时 `GET /api/events/{id}/exports/roster` 返回 403；给 `ops_editor` 时 200、`X-Export-Masked: true`、
   响应头带 `X-Export-Id`，导出内容手机/邮箱为 `139****1442` / `d*******@example.test` 形式。
+
+#### 5+ 导入接口的角色控制（名单限运营编辑、合作记录限商务编辑）
+
+订单「依赖与先后」要求「名单导入限运营编辑、合作记录导入限商务编辑（角色判断接 EVT-09）」，
+并允许先用桩。这一轮用同一个 `AuthzStub` 把两个角色判断做出来并接到三个导入接口上：
+
+- 用例：`tests/test_import_authz.py`（12 条，`TestClient` 打真实路由，`get_db` 覆盖成测试库会话，
+  SQLite 与真 PostgreSQL 同一套断言）
+  - **preview**：`test_preview_import_403_without_roles`（无 `X-Roles` → 403，`import_batch` 0 行）、
+    `test_preview_import_403_with_wrong_role`（`viewer` / 跨种类角色 → 403）、
+    `test_preview_import_200_with_roster_role`（`ops_editor` → 200，批次落库）。
+  - **confirm**：`test_confirm_import_403_without_roles`、`test_confirm_import_403_with_wrong_role`
+    （403 后 `participation` 无写入、`batch.status` 仍是 `previewed`）、
+    `test_confirm_import_200_with_roster_role`（200，`success == 2`，批次变 `applied`）。
+  - **retry**：`test_retry_import_403_without_roles`（错误行状态不被改写）、
+    `test_retry_import_403_with_wrong_role`、`test_retry_import_200_with_roster_role`（200，`success == 1`）。
+  - 种类隔离：`test_cooperation_import_requires_biz_editor`（合作导入 `ops_editor` → 403 且不建批次、
+    `biz_editor` → 200）、`test_retry_cooperation_batch_checks_batch_kind`
+    （重试按**批次的 `import_batch.kind`** 判权限，合作批次用 `ops_editor` → 403、`biz_editor` → 200）。
+  - 管理路由：`test_admin_routes_not_exposed`（`/api/admin/seed`、`/api/admin/restore-drill` 已不在路由表，
+    请求落到静态挂载返回 404/405）。
+- 实现：`AuthzStub.can_import_roster(roles)` / `can_import_cooperation(roles)`（角色名 `ops_editor` /
+  `biz_editor`，与桩里既有的 `ops_editor` 命名风格一致），接口层统一走 `can_import(kind, roles)` 分派；
+  `app/main.py` 的 `_require_import_role()` 在**建批次 / 落库之前**判权限，403 时直接返回、不写任何表。
+- 结果：通过。桌面端页面按模板种类带对应角色（`frontend/src/api.ts` 的 `ROLE_BY_KIND`），
+  截图 05（合作记录预览）就是带 `biz_editor` 打真实接口截下来的。
 
 ### 6. 数据库约束：直接写库验证（不经过应用层判断）
 
@@ -171,8 +200,9 @@
 | xlsx 与 csv 结果一致 | `::test_xlsx_and_csv_produce_same_preview` | 通过 |
 | 损坏/空文件被拒 | `::test_preview_rejects_unparseable_file`（抛 `ImportParseError`） | 通过 |
 | 数据字典（含 ER 图、字段说明、编号规则） | 第 8 条用例 + `python -m app.gen_docs` 可重新生成 | 通过 |
-| 桌面端导入页面（React + TS，简体中文） | `frontend/` 源码 + `frontend/dist`；后端在 dist 存在时挂在 `/`，同一端口调 `/api/*` | 已构建，5 张实拍截图见下 |
-| FastAPI 服务 | `app/main.py` 暴露预览/确认/重试/批次查询/导出/演练数据/恢复演练 7 组路由 | 可用 |
+| 桌面端导入页面（React + TS，简体中文） | `frontend/` 源码 + `frontend/dist`；后端在 dist 存在时挂在 `/`，同一端口调 `/api/*`；页面按模板种类带 `ops_editor` / `biz_editor` | 已构建，5 张实拍截图见下 |
+| 管理操作（演练数据 / 恢复演练） | 命令行入口 `python -m scripts.seed_drills`、`python -m scripts.restore_drill`；HTTP 侧无 `/api/admin/*`（`test_import_authz.py::test_admin_routes_not_exposed`） | 通过 |
+| FastAPI 服务 | `app/main.py` 暴露预览/确认/重试/批次查询/导出 5 组路由；演练数据与恢复演练**只提供命令行入口**（`scripts/seed_drills.py`、`scripts/restore_drill.py`），不随服务暴露 | 可用 |
 
 ## 界面截图（交付方式要求的「关键页面截图」）
 
@@ -186,7 +216,7 @@
 | [01-upload.png](evidence/screenshots/01-upload.png) | 导入管线入口 | 填活动、选模板、选本地 xlsx/csv |
 | [02-preview.png](evidence/screenshots/02-preview.png) | AC1–AC4 | 预览 7 行：新增 2 / 更新 2 / 疑似重复 1（转人工核对）/ 错误 2，逐行原因 |
 | [03-receipt.png](evidence/screenshots/03-receipt.png) | AC1、AC3 | 逐行回执：成功 4、失败 0、跳过 3（疑似重复与错误行未写入） |
-| [04-retry.png](evidence/screenshots/04-retry.png) | AC3 | 只提交第 6、7 行修正值重试，回执成功 2 行，不重传文件 |
+| [04-retry.png](evidence/screenshots/04-retry.png) | AC3 | 只提交第 6、7 行修正值重试，回执成功 2 行，不重传文件；输入框示例按本批次真实失败行号（6）生成，不写死行号 |
 | [05-cooperation-preview.png](evidence/screenshots/05-cooperation-preview.png) | 合作记录导入 | 第二类模板预览：机构 + 合作阶段 + 权益，2 行新增 |
 
 ## 与投标时相比，这一轮补了什么
@@ -217,5 +247,12 @@ set EVT10_PG_BIN=<PostgreSQL bin 目录>
 python -m alembic upgrade head
 python -m scripts.seed_drills --roster 500
 python -m scripts.restore_drill --report-dir ../evidence
-python -m pytest
+python -m pytest --basetemp=./.pytest-tmp     # 受限环境下 pg_dump 只能写工作区，见 README「验证」
+```
+
+本轮实跑汇总行（原样见 [evidence/tests.txt](evidence/tests.txt)）：
+
+```
+连真 PostgreSQL 16.9： 48 passed, 1 skipped in 50.23s   （49 个用例）
+SQLite 本地通道：      47 passed, 2 skipped in 17.54s
 ```

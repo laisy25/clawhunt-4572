@@ -32,6 +32,17 @@ export default function ImportPage() {
     () => preview?.rows.filter((row) => row.action === 'error') ?? [],
     [preview],
   );
+  // 重试输入框的示例按本批次真实失败行号生成，不写死某一行的行号。
+  const retryPlaceholder = useMemo(() => {
+    if (failedRows.length === 0) {
+      return '每行一条 JSON，形如 {"line_no":<行号>,"name":"修正后的姓名","registration_status":"confirmed"}';
+    }
+    return JSON.stringify({
+      line_no: failedRows[0].line_no,
+      name: '修正后的姓名',
+      registration_status: 'confirmed',
+    });
+  }, [failedRows]);
 
   async function onPreview() {
     if (!file || !eventId) {
@@ -54,7 +65,7 @@ export default function ImportPage() {
     if (!preview) return;
     setBusy(true);
     try {
-      const data = await confirmImport(preview.batch_id);
+      const data = await confirmImport(preview.batch_id, preview.kind);
       const r = data.result as { success: number; failed: number; skipped: number };
       setReceipt(`导入回执：成功 ${r.success} 行，失败 ${r.failed} 行，跳过 ${r.skipped} 行`);
     } catch (err) {
@@ -68,13 +79,13 @@ export default function ImportPage() {
     if (!preview) return;
     setBusy(true);
     try {
-      // 每行一个 JSON 对象，形如 {"line_no":3,"name":"演示九","registration_status":"confirmed"}
+      // 每行一个 JSON 对象，行号用上面「当前失败行号」里列出的真实行号
       const rows = retryText
         .split('\n')
         .map((line) => line.trim())
         .filter(Boolean)
         .map((line) => JSON.parse(line));
-      const data = await retryRows(preview.batch_id, rows);
+      const data = await retryRows(preview.batch_id, preview.kind, rows);
       const r = data.result as { success: number; failed: number };
       setReceipt(`重试回执：成功 ${r.success} 行，仍失败 ${r.failed} 行`);
     } catch (err) {
@@ -184,7 +195,7 @@ export default function ImportPage() {
                 style={{ width: '100%' }}
                 value={retryText}
                 onChange={(e) => setRetryText(e.target.value)}
-                placeholder='{"line_no":3,"name":"演示九","registration_status":"confirmed"}'
+                placeholder={retryPlaceholder}
               />
               <button onClick={onRetry} disabled={busy || !retryText.trim()}>重试失败行</button>
             </section>

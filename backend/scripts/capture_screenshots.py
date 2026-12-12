@@ -139,7 +139,8 @@ def main() -> int:
         retry = page.locator("text=重试回执").inner_text()
         assert "成功 2 行" in retry and "仍失败 0 行" in retry, retry
         shot(page, out_dir, "04-retry.png",
-             "失败行单独修正后重试：只提交第 6、7 行修正值，回执成功 2 行，未重传文件")
+             "失败行单独修正后重试：只提交第 6、7 行修正值，回执成功 2 行，未重传文件；"
+             "输入框示例按本批次真实失败行号生成（本批 6），不再写死行号")
 
         # 第二类模板：合作记录导入预览
         page.select_option("select", "cooperation")

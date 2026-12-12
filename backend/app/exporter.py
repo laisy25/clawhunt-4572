@@ -1,4 +1,4 @@
-"""名单导出：导前鉴权（EVT-09 桩）、字段授权/脱敏、导出记录 + 审计日志。"""
+"""名单导出与导入的角色控制：鉴权（EVT-09 桩）、字段授权/脱敏、导出记录 + 审计日志。"""
 from __future__ import annotations
 
 import csv
@@ -9,29 +9,58 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .importer import log_audit
+from .importer import COOPERATION, ROSTER, log_audit
 from .models import ExportRecord, Participation, Person
 
 EXPORT_ROLE = "ops_editor"
+# 导入分两类，权限分开：名单归运营编辑，合作记录归商务编辑（对齐订单「依赖与先后」）。
+ROSTER_IMPORT_ROLE = "ops_editor"
+COOPERATION_IMPORT_ROLE = "biz_editor"
 
 
 class ExportDenied(PermissionError):
     """导出权限检查未通过。"""
 
 
+class ImportDenied(PermissionError):
+    """导入权限检查未通过。"""
+
+
 class AuthzStub:
-    """EVT-09 鉴权组件桩。集成时替换为真实组件，接口保持不变。"""
+    """EVT-09 鉴权组件桩（导出 + 导入共用）。集成时替换为真实组件，接口保持不变。"""
 
     def __init__(self, *, export_roles: set[str] | None = None,
-                 contact_fields: set[str] | None = None) -> None:
+                 contact_fields: set[str] | None = None,
+                 import_roles: dict[str, str] | None = None) -> None:
         self.export_roles = export_roles if export_roles is not None else {EXPORT_ROLE}
         self.contact_fields = contact_fields if contact_fields is not None else set()
+        self.import_roles = (import_roles if import_roles is not None
+                             else {ROSTER: ROSTER_IMPORT_ROLE,
+                                   COOPERATION: COOPERATION_IMPORT_ROLE})
 
     def can_export_roster(self, actor: str, roles: set[str]) -> bool:
         return bool(roles & self.export_roles)
 
     def can_read_field(self, field: str) -> bool:
         return field in self.contact_fields
+
+    # ---- 导入：名单限运营编辑，合作记录限商务编辑 -------------------------
+    def can_import_roster(self, roles: set[str]) -> bool:
+        return ROSTER_IMPORT_ROLE in (roles or set())
+
+    def can_import_cooperation(self, roles: set[str]) -> bool:
+        return COOPERATION_IMPORT_ROLE in (roles or set())
+
+    def can_import(self, kind: str, roles: set[str]) -> bool:
+        """按批次/模板种类分派到上面两个判断，接口层统一调用这里。"""
+        if kind == ROSTER:
+            return self.can_import_roster(roles)
+        if kind == COOPERATION:
+            return self.can_import_cooperation(roles)
+        return False
+
+    def required_import_role(self, kind: str) -> str | None:
+        return self.import_roles.get(kind)
 
 
 def mask_phone(value: str | None) -> str | None:
